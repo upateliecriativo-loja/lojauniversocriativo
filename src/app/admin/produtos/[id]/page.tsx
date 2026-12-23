@@ -1,0 +1,59 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { ProductForm } from "@/components/admin/product-form";
+
+export default async function EditProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const [product, categories] = await Promise.all([
+    prisma.product.findUnique({
+      where: { id },
+      include: { images: true, variants: true },
+    }),
+    prisma.category.findMany({ orderBy: { order: "asc" } }),
+  ]);
+
+  if (!product) notFound();
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl text-wine-800">Editar produto</h1>
+      <div className="mt-8">
+        <ProductForm
+          categories={categories}
+          initialData={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            description: product.description,
+            categoryId: product.categoryId,
+            basePriceCents: product.basePriceCents,
+            isPersonalizable: product.isPersonalizable,
+            allowsReadyModel: product.allowsReadyModel,
+            maxUploadImages: product.maxUploadImages,
+            weightGrams: product.weightGrams,
+            widthCm: product.widthCm,
+            heightCm: product.heightCm,
+            depthCm: product.depthCm,
+            packagingType: product.packagingType,
+            active: product.active,
+            featured: product.featured,
+            images: product.images
+              .sort((a, b) => a.order - b.order)
+              .map((i) => ({ url: i.url, isReadyModel: i.isReadyModel })),
+            variants: product.variants.map((v) => ({
+              id: v.id,
+              name: v.name,
+              sku: v.sku,
+              priceModifierCents: v.priceModifierCents,
+            })),
+          }}
+        />
+      </div>
+    </div>
+  );
+}

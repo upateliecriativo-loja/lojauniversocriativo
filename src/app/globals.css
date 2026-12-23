@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbf7ef;
+  --foreground: #241310;
+
+  /* Paleta da marca, baseada na logo: preto, bordô e dourado, com areia como neutro. */
+  --color-wine-50: #fbf0f1;
+  --color-wine-100: #f3d9dc;
+  --color-wine-200: #e4aeb3;
+  --color-wine-300: #cf7a82;
+  --color-wine-400: #ad4652;
+  --color-wine-500: #872836;
+  --color-wine-600: #6b1b28;
+  --color-wine-700: #5b0e18;
+  --color-wine-800: #470a13;
+  --color-wine-900: #33080e;
+  --color-wine-950: #1c0407;
+
+  --color-gold-50: #fdf8ec;
+  --color-gold-100: #faeec9;
+  --color-gold-200: #f3da93;
+  --color-gold-300: #eac35c;
+  --color-gold-400: #dda935;
+  --color-gold-500: #c7963b;
+  --color-gold-600: #a9792c;
+  --color-gold-700: #875d24;
+  --color-gold-800: #6c4921;
+  --color-gold-900: #5a3d1f;
+
+  --color-sand-50: #fdfbf7;
+  --color-sand-100: #f8f2e6;
+  --color-sand-200: #efe3c9;
+  --color-sand-300: #e8dcc2;
+  --color-sand-400: #d8c59d;
+  --color-sand-500: #c4a876;
+  --color-sand-600: #a9895a;
+  --color-sand-700: #8a6e48;
+  --color-sand-800: #6f593b;
+  --color-sand-900: #5c4932;
+
+  --color-ink-900: #130a08;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-manrope);
+
+  --color-wine-50: var(--color-wine-50);
+  --color-wine-100: var(--color-wine-100);
+  --color-wine-200: var(--color-wine-200);
+  --color-wine-300: var(--color-wine-300);
+  --color-wine-400: var(--color-wine-400);
+  --color-wine-500: var(--color-wine-500);
+  --color-wine-600: var(--color-wine-600);
+  --color-wine-700: var(--color-wine-700);
+  --color-wine-800: var(--color-wine-800);
+  --color-wine-900: var(--color-wine-900);
+  --color-wine-950: var(--color-wine-950);
+
+  --color-gold-50: var(--color-gold-50);
+  --color-gold-100: var(--color-gold-100);
+  --color-gold-200: var(--color-gold-200);
+  --color-gold-300: var(--color-gold-300);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-600: var(--color-gold-600);
+  --color-gold-700: var(--color-gold-700);
+  --color-gold-800: var(--color-gold-800);
+  --color-gold-900: var(--color-gold-900);
+
+  --color-sand-50: var(--color-sand-50);
+  --color-sand-100: var(--color-sand-100);
+  --color-sand-200: var(--color-sand-200);
+  --color-sand-300: var(--color-sand-300);
+  --color-sand-400: var(--color-sand-400);
+  --color-sand-500: var(--color-sand-500);
+  --color-sand-600: var(--color-sand-600);
+  --color-sand-700: var(--color-sand-700);
+  --color-sand-800: var(--color-sand-800);
+  --color-sand-900: var(--color-sand-900);
+
+  --color-ink-900: var(--color-ink-900);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-medium text-ink-900/80;
+}
+
+.input {
+  @apply w-full rounded-lg border border-wine-900/15 bg-sand-50 px-3 py-2 text-sm outline-none focus:border-wine-600;
+}
+
+.btn-primary {
+  @apply rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply flex items-center gap-1.5 rounded-full border border-wine-900/15 px-4 py-1.5 text-sm text-ink-900/70 transition-colors hover:border-wine-700 hover:text-wine-700;
+}

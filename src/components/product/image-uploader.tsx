@@ -1,0 +1,110 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ImagePlus, Loader2, X } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export function ImageUploader({
+  maxImages,
+  value,
+  onChange,
+}: {
+  maxImages: number;
+  value: string[];
+  onChange: (urls: string[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setError(null);
+    setUploading(true);
+    try {
+      const remainingSlots = maxImages - value.length;
+      const toUpload = Array.from(files).slice(0, remainingSlots);
+      const uploaded: string[] = [];
+
+      for (const file of toUpload) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Falha ao enviar imagem.");
+        uploaded.push(data.url);
+      }
+
+      onChange([...value, ...uploaded]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao enviar imagem.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  function removeAt(index: number) {
+    onChange(value.filter((_, i) => i !== index));
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        {value.map((url, index) => (
+          <div
+            key={url + index}
+            className="group relative aspect-square overflow-hidden rounded-xl border border-wine-900/15"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={`Foto enviada ${index + 1}`} className="h-full w-full object-cover" />
+            <button
+              type="button"
+              onClick={() => removeAt(index)}
+              className="absolute right-1.5 top-1.5 rounded-full bg-ink-900/70 p-1 text-sand-100 opacity-0 transition-opacity group-hover:opacity-100"
+              aria-label="Remover imagem"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+
+        {value.length < maxImages ? (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className={cn(
+              "flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-wine-900/20 text-ink-900/50 transition-colors hover:border-wine-700 hover:text-wine-700",
+              uploading && "pointer-events-none opacity-60",
+            )}
+          >
+            {uploading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <ImagePlus className="h-6 w-6" />
+            )}
+            <span className="text-xs">
+              {uploading ? "Enviando..." : "Enviar foto"}
+            </span>
+          </button>
+        ) : null}
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple={maxImages > 1}
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
+      <p className="mt-2 text-xs text-ink-900/50">
+        JPG, PNG ou WEBP, até 20MB por foto — use a imagem com a maior qualidade
+        possível para um resultado melhor no produto impresso.
+      </p>
+      {error ? <p className="mt-1 text-xs text-wine-700">{error}</p> : null}
+    </div>
+  );
+}

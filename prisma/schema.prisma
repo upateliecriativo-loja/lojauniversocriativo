@@ -1,0 +1,257 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Usuários (admin do painel e clientes da loja)
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses Address[]
+  orders    Order[]
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String // ex: "Casa", "Trabalho"
+  recipient  String
+  zipCode    String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String
+  isDefault  Boolean @default(false)
+
+  orders Order[]
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------------
+
+enum PackagingType {
+  ENVELOPE
+  CAIXA_PEQUENA
+  CAIXA_MEDIA
+  TUBO
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  products Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  description String?
+  categoryId  String?
+  category    Category?   @relation(fields: [categoryId], references: [id])
+
+  // preço base (em centavos para evitar erro de ponto flutuante)
+  basePriceCents Int
+
+  // personalização
+  isPersonalizable Boolean @default(true)
+  allowsReadyModel Boolean @default(true) // cliente pode escolher modelo pronto em vez de enviar foto
+  maxUploadImages  Int     @default(1)
+
+  // características físicas (para cálculo de frete futuro)
+  weightGrams   Int
+  widthCm       Float
+  heightCm      Float
+  depthCm       Float
+  packagingType PackagingType @default(ENVELOPE)
+
+  active    Boolean  @default(true)
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  images         ProductImage[]
+  variants       ProductVariant[]
+  kitItems       KitItem[]
+  orderItems     OrderItem[]
+  discountRule   DiscountRule?    @relation(fields: [discountRuleId], references: [id])
+  discountRuleId String?
+}
+
+// Imagens do produto: tanto fotos ilustrativas do produto quanto "modelos prontos"
+// que o cliente pode escolher em vez de enviar imagem própria.
+model ProductImage {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url          String
+  alt          String?
+  isReadyModel Boolean  @default(false)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+// Variações do produto: tamanho, formato, quantidade no pacote, etc.
+model ProductVariant {
+  id                 String  @id @default(cuid())
+  productId          String
+  product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name               String // ex: "A4", "A5", "Pacote com 5 unidades"
+  sku                String  @unique
+  priceModifierCents Int     @default(0) // soma (ou subtrai, se negativo) do basePrice
+  active             Boolean @default(true)
+
+  orderItems OrderItem[]
+}
+
+// ---------------------------------------------------------------------------
+// Kits e regras de desconto
+// ---------------------------------------------------------------------------
+
+enum DiscountType {
+  PERCENTAGE // desconto percentual sobre o total
+  FIXED_AMOUNT // desconto em valor fixo (centavos)
+  FIXED_PRICE // preço fechado para o kit, ignorando a soma dos itens
+}
+
+model DiscountRule {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  type        DiscountType
+  value       Int // percentual (0-100) ou centavos, conforme o type
+  minQuantity Int          @default(2) // quantidade mínima de itens para valer o desconto
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+
+  products Product[]
+  kits     Kit[]
+}
+
+model Kit {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  description    String?
+  active         Boolean       @default(true)
+  featured       Boolean       @default(false)
+  discountRuleId String?
+  discountRule   DiscountRule? @relation(fields: [discountRuleId], references: [id])
+  createdAt      DateTime      @default(now())
+
+  items      KitItem[]
+  orderItems OrderItem[]
+}
+
+model KitItem {
+  id        String  @id @default(cuid())
+  kitId     String
+  kit       Kit     @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+}
+
+// ---------------------------------------------------------------------------
+// Pedidos (estrutura inicial; pagamento/frete serão integrados depois)
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  AGUARDANDO_PAGAMENTO
+  PAGO
+  EM_PRODUCAO
+  ENVIADO
+  ENTREGUE
+  CANCELADO
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  addressId     String?
+  address       Address?    @relation(fields: [addressId], references: [id])
+  status        OrderStatus @default(AGUARDANDO_PAGAMENTO)
+  totalCents    Int
+  shippingCents Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id                    String                 @id @default(cuid())
+  orderId               String
+  order                 Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId             String?
+  product               Product?               @relation(fields: [productId], references: [id])
+  variantId             String?
+  variant               ProductVariant?        @relation(fields: [variantId], references: [id])
+  kitId                 String?
+  kit                   Kit?                   @relation(fields: [kitId], references: [id])
+  quantity              Int                    @default(1)
+  unitPriceCents        Int
+  personalizationImages PersonalizationImage[]
+}
+
+// Imagens enviadas pelo cliente para personalizar um item do pedido
+model PersonalizationImage {
+  id          String    @id @default(cuid())
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  url         String
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Configuração geral da página (editável pelo admin)
+// ---------------------------------------------------------------------------
+
+model SiteConfig {
+  id           Int     @id @default(1)
+  logoUrl      String?
+  heroTitle    String  @default("Transforme fotos em memórias para colecionar e presentear")
+  heroSubtitle String  @default("Polaroides, tiras de fotos, imãs e marcadores personalizados")
+  heroImageUrl String?
+  primaryColor String  @default("#5B0E18")
+  accentColor  String  @default("#C7963B")
+  sandColor    String  @default("#E8DCC2")
+  contactEmail String?
+  whatsapp     String?
+  instagram    String?
+  footerText   String?
+}

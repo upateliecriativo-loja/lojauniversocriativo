@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { StorefrontHeader } from "@/components/storefront/header";
+import { StorefrontFooter } from "@/components/storefront/footer";
+import { ProductCard } from "@/components/storefront/product-card";
+
+export default async function HomePage() {
+  const [config, featuredProducts, kits] = await Promise.all([
+    prisma.siteConfig.findUnique({ where: { id: 1 } }),
+    prisma.product.findMany({
+      where: { active: true, featured: true },
+      include: { images: { orderBy: { order: "asc" }, take: 1 } },
+      orderBy: { order: "asc" },
+    }),
+    prisma.kit.findMany({
+      where: { active: true, featured: true },
+      include: { items: { include: { product: true } }, discountRule: true },
+      take: 2,
+    }),
+  ]);
+
+  return (
+    <>
+      <StorefrontHeader />
+      <main className="flex-1">
+        <section className="relative overflow-hidden bg-ink-900 text-sand-100">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <p className="font-display text-sm uppercase tracking-[0.3em] text-gold-300">
+              feito à mão, com a sua história
+            </p>
+            <h1 className="mt-4 max-w-xl font-display text-4xl leading-tight sm:text-5xl">
+              {config?.heroTitle}
+            </h1>
+            <p className="mt-5 max-w-lg text-sand-200/80">
+              {config?.heroSubtitle}
+            </p>
+            <div className="mt-8 flex gap-4">
+              <Link
+                href="/loja"
+                className="rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20"
+              >
+                Ver todos os produtos
+              </Link>
+              <Link
+                href="/kits"
+                className="rounded-full border border-gold-400/50 px-6 py-3 text-sm font-semibold text-gold-200 hover:bg-gold-400/10"
+              >
+                Kits com desconto
+              </Link>
+            </div>
+          </div>
+          <div className="pointer-events-none absolute -right-20 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-gold-500/20 blur-3xl" />
+        </section>
+
+        <section className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mb-8 flex items-end justify-between">
+            <h2 className="font-display text-2xl text-wine-800">Destaques</h2>
+            <Link href="/loja" className="text-sm text-wine-700 hover:underline">
+              ver todos →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+
+        {kits.length > 0 ? (
+          <section className="bg-sand-100/60 py-16">
+            <div className="mx-auto max-w-6xl px-6">
+              <h2 className="mb-8 font-display text-2xl text-wine-800">
+                Kits com desconto
+              </h2>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {kits.map((kit) => (
+                  <Link
+                    key={kit.id}
+                    href={`/kits/${kit.slug}`}
+                    className="rounded-2xl border border-gold-400/40 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
+                  >
+                    <p className="font-display text-xl text-wine-800">{kit.name}</p>
+                    <p className="mt-2 text-sm text-ink-900/70">{kit.description}</p>
+                    <ul className="mt-4 space-y-1 text-sm text-ink-900/60">
+                      {kit.items.map((item) => (
+                        <li key={item.id}>
+                          {item.quantity}x {item.product.name}
+                        </li>
+                      ))}
+                    </ul>
+                    {kit.discountRule ? (
+                      <span className="mt-4 inline-block rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
+                        {kit.discountRule.name}
+                      </span>
+                    ) : null}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+      </main>
+      <StorefrontFooter />
+    </>
+  );
+}

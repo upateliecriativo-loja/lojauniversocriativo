@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export async function GET() {
+  const rules = await prisma.discountRule.findMany({ orderBy: { createdAt: "desc" } });
+  return NextResponse.json(rules);
+}
+
+export async function POST(request: Request) {
+  const body = await request.json();
+
+  if (!body.name || !body.type || body.value === undefined) {
+    return NextResponse.json({ error: "Campos obrigatórios faltando." }, { status: 400 });
+  }
+
+  const rule = await prisma.discountRule.create({
+    data: {
+      name: body.name,
+      description: body.description || null,
+      type: body.type,
+      value: Number(body.value),
+      minQuantity: Number(body.minQuantity ?? 2),
+      active: body.active ?? true,
+    },
+  });
+
+  return NextResponse.json(rule, { status: 201 });
+}
