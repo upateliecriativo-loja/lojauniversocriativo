@@ -49,7 +49,7 @@ export default async function EditProductPage({
               id: v.id,
               name: v.name,
               sku: v.sku,
-              priceModifierCents: v.priceModifierCents,
+              priceCents: v.priceCents,
             })),
           }}
         />

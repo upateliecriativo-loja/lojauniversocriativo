@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { formatCents } from "@/lib/format";
 import { DiscountRuleForm } from "@/components/admin/discount-rule-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 
@@ -40,7 +41,7 @@ export default async function DiscountRulesPage() {
                 <td className="px-5 py-3 font-medium text-ink-900">{rule.name}</td>
                 <td className="px-5 py-3 text-ink-900/60">{TYPE_LABELS[rule.type]}</td>
                 <td className="px-5 py-3 text-ink-900/60">
-                  {rule.type === "PERCENTAGE" ? `${rule.value}%` : `R$ ${(rule.value / 100).toFixed(2)}`}
+                  {rule.type === "PERCENTAGE" ? `${rule.value}%` : formatCents(rule.value)}
                 </td>
                 <td className="px-5 py-3 text-ink-900/60">{rule.minQuantity}</td>
                 <td className="px-5 py-3 text-right">

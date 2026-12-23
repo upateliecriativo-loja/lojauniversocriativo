@@ -129,10 +129,10 @@ model ProductVariant {
   id                 String  @id @default(cuid())
   productId          String
   product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  name               String // ex: "A4", "A5", "Pacote com 5 unidades"
-  sku                String  @unique
-  priceModifierCents Int     @default(0) // soma (ou subtrai, se negativo) do basePrice
-  active             Boolean @default(true)
+  name        String // ex: "A4", "A5", "Pacote com 5 unidades"
+  sku         String  @unique
+  priceCents  Int // preço final desta variação (em centavos)
+  active      Boolean @default(true)
 
   orderItems OrderItem[]
 }

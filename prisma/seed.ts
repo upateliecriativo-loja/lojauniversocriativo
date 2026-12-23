@@ -56,9 +56,9 @@ async function main() {
       depthCm: 0.1,
       packagingType: PackagingType.ENVELOPE,
       variants: [
-        { name: "Unidade", sku: "POL-1", priceModifierCents: 0 },
-        { name: "Kit com 5 unidades", sku: "POL-5", priceModifierCents: 5000 },
-        { name: "Kit com 10 unidades", sku: "POL-10", priceModifierCents: 9500 },
+        { name: "Unidade", sku: "POL-1", priceCents: 1490 },
+        { name: "Kit com 5 unidades", sku: "POL-5", priceCents: 6490 },
+        { name: "Kit com 10 unidades", sku: "POL-10", priceCents: 10990 },
       ],
     },
     {
@@ -73,9 +73,9 @@ async function main() {
       depthCm: 0.1,
       packagingType: PackagingType.ENVELOPE,
       variants: [
-        { name: "Unidade", sku: "INX-1", priceModifierCents: 0 },
-        { name: "Kit com 5 unidades", sku: "INX-5", priceModifierCents: 4500 },
-        { name: "Kit com 10 unidades", sku: "INX-10", priceModifierCents: 8500 },
+        { name: "Unidade", sku: "INX-1", priceCents: 1290 },
+        { name: "Kit com 5 unidades", sku: "INX-5", priceCents: 5790 },
+        { name: "Kit com 10 unidades", sku: "INX-10", priceCents: 9790 },
       ],
     },
     {
@@ -90,8 +90,8 @@ async function main() {
       depthCm: 0.3,
       packagingType: PackagingType.ENVELOPE,
       variants: [
-        { name: "Unidade", sku: "IMA-1", priceModifierCents: 0 },
-        { name: "Kit com 3 unidades", sku: "IMA-3", priceModifierCents: 3500 },
+        { name: "Unidade", sku: "IMA-1", priceCents: 1690 },
+        { name: "Kit com 3 unidades", sku: "IMA-3", priceCents: 5190 },
       ],
     },
     {
@@ -106,8 +106,8 @@ async function main() {
       depthCm: 0.1,
       packagingType: PackagingType.ENVELOPE,
       variants: [
-        { name: "Unidade", sku: "MKT-1", priceModifierCents: 0 },
-        { name: "Kit com 3 unidades", sku: "MKT-3", priceModifierCents: 2500 },
+        { name: "Unidade", sku: "MKT-1", priceCents: 1090 },
+        { name: "Kit com 3 unidades", sku: "MKT-3", priceCents: 3590 },
       ],
     },
     {
@@ -122,8 +122,8 @@ async function main() {
       depthCm: 0.3,
       packagingType: PackagingType.ENVELOPE,
       variants: [
-        { name: "Unidade", sku: "MKM-1", priceModifierCents: 0 },
-        { name: "Kit com 3 unidades", sku: "MKM-3", priceModifierCents: 3900 },
+        { name: "Unidade", sku: "MKM-1", priceCents: 1590 },
+        { name: "Kit com 3 unidades", sku: "MKM-3", priceCents: 5490 },
       ],
     },
     {
@@ -139,8 +139,8 @@ async function main() {
       packagingType: PackagingType.ENVELOPE,
       maxUploadImages: 4,
       variants: [
-        { name: "Unidade", sku: "TIR-1", priceModifierCents: 0 },
-        { name: "Kit com 3 unidades", sku: "TIR-3", priceModifierCents: 3000 },
+        { name: "Unidade", sku: "TIR-1", priceCents: 1390 },
+        { name: "Kit com 3 unidades", sku: "TIR-3", priceCents: 4390 },
       ],
     },
     {
@@ -155,8 +155,8 @@ async function main() {
       depthCm: 0.2,
       packagingType: PackagingType.TUBO,
       variants: [
-        { name: "A5 (14,8 x 21 cm)", sku: "PST-A5", priceModifierCents: -1000 },
-        { name: "A4 (21 x 29,7 cm)", sku: "PST-A4", priceModifierCents: 0 },
+        { name: "A5 (14,8 x 21 cm)", sku: "PST-A5", priceCents: 2490 },
+        { name: "A4 (21 x 29,7 cm)", sku: "PST-A4", priceCents: 3490 },
       ],
     },
   ];

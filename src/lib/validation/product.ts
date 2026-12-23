@@ -9,7 +9,7 @@ export const productVariantSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1),
   sku: z.string().min(1),
-  priceModifierCents: z.coerce.number().int(),
+  priceCents: z.coerce.number().int().min(0),
 });
 
 export const productSchema = z.object({

@@ -10,7 +10,7 @@ import { ImageUploader } from "./image-uploader";
 type Variant = {
   id: string;
   name: string;
-  priceModifierCents: number;
+  priceCents: number;
 };
 
 type ReadyModel = {
@@ -52,7 +52,7 @@ export function ProductPersonalizer({
   const [added, setAdded] = useState(false);
 
   const selectedVariant = variants.find((v) => v.id === variantId);
-  const unitPriceCents = basePriceCents + (selectedVariant?.priceModifierCents ?? 0);
+  const unitPriceCents = selectedVariant?.priceCents ?? basePriceCents;
 
   const canAdd = useMemo(() => {
     if (mode === "modelo-pronto") return Boolean(selectedModelId);

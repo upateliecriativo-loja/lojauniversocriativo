@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { parseReaisToCents } from "@/lib/currency";
 
 export function DiscountRuleForm() {
   const router = useRouter();
@@ -12,13 +13,16 @@ export function DiscountRuleForm() {
   const [minQuantity, setMinQuantity] = useState("2");
   const [submitting, setSubmitting] = useState(false);
 
+  const isMoneyValue = type !== "PERCENTAGE";
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    const finalValue = isMoneyValue ? parseReaisToCents(value) : Number(value.replace(",", "."));
     await fetch("/api/admin/discount-rules", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description, type, value, minQuantity }),
+      body: JSON.stringify({ name, description, type, value: finalValue, minQuantity }),
     });
     setName("");
     setDescription("");
@@ -40,15 +44,31 @@ export function DiscountRuleForm() {
       </div>
       <div>
         <label className="label">Tipo de desconto</label>
-        <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
+        <select
+          className="input"
+          value={type}
+          onChange={(e) => {
+            const newType = e.target.value;
+            setType(newType);
+            setValue(newType === "PERCENTAGE" ? "10" : "0,00");
+          }}
+        >
           <option value="PERCENTAGE">Percentual (%)</option>
-          <option value="FIXED_AMOUNT">Valor fixo (centavos)</option>
-          <option value="FIXED_PRICE">Preço fechado do kit (centavos)</option>
+          <option value="FIXED_AMOUNT">Valor fixo (R$)</option>
+          <option value="FIXED_PRICE">Preço fechado do kit (R$)</option>
         </select>
       </div>
       <div>
-        <label className="label">Valor</label>
-        <input className="input" type="number" value={value} onChange={(e) => setValue(e.target.value)} required />
+        <label className="label">{isMoneyValue ? "Valor (R$)" : "Valor (%)"}</label>
+        <input
+          className="input"
+          type="text"
+          inputMode="decimal"
+          placeholder={isMoneyValue ? "0,00" : "10"}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          required
+        />
       </div>
       <div>
         <label className="label">Quantidade mínima de itens</label>

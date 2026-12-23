@@ -50,7 +50,7 @@ export default async function ProductPage({
                 variants={product.variants.map((v) => ({
                   id: v.id,
                   name: v.name,
-                  priceModifierCents: v.priceModifierCents,
+                  priceCents: v.priceCents,
                 }))}
                 readyModels={readyModels.map((m) => ({
                   id: m.id,

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { slugify } from "@/lib/slug";
+import { parseReaisToCents, centsToReaisInput } from "@/lib/currency";
 import { ImageUploader } from "@/components/product/image-uploader";
 
 const PACKAGING_TYPES: { value: string; label: string }[] = [
@@ -13,7 +14,7 @@ const PACKAGING_TYPES: { value: string; label: string }[] = [
   { value: "TUBO", label: "Tubo" },
 ];
 
-type Variant = { id?: string; name: string; sku: string; priceModifierCents: number };
+type Variant = { id?: string; name: string; sku: string; priceReais: string };
 type ImageItem = { url: string; isReadyModel: boolean };
 
 export type ProductFormInitialData = {
@@ -34,7 +35,7 @@ export type ProductFormInitialData = {
   active: boolean;
   featured: boolean;
   images: ImageItem[];
-  variants: Variant[];
+  variants: { id?: string; name: string; sku: string; priceCents: number }[];
 };
 
 export function ProductForm({
@@ -52,7 +53,7 @@ export function ProductForm({
   const [description, setDescription] = useState(initialData?.description ?? "");
   const [categoryId, setCategoryId] = useState(initialData?.categoryId ?? "");
   const [priceReais, setPriceReais] = useState(
-    initialData ? (initialData.basePriceCents / 100).toFixed(2) : "",
+    initialData ? centsToReaisInput(initialData.basePriceCents) : "",
   );
   const [isPersonalizable, setIsPersonalizable] = useState(
     initialData?.isPersonalizable ?? true,
@@ -81,7 +82,9 @@ export function ProductForm({
   );
 
   const [variants, setVariants] = useState<Variant[]>(
-    initialData?.variants ?? [{ name: "Unidade", sku: "", priceModifierCents: 0 }],
+    initialData?.variants.map((v) => ({ ...v, priceReais: centsToReaisInput(v.priceCents) })) ?? [
+      { name: "Unidade", sku: "", priceReais: priceReais || "0,00" },
+    ],
   );
 
   const [submitting, setSubmitting] = useState(false);
@@ -92,7 +95,7 @@ export function ProductForm({
   }
 
   function addVariant() {
-    setVariants((prev) => [...prev, { name: "", sku: "", priceModifierCents: 0 }]);
+    setVariants((prev) => [...prev, { name: "", sku: "", priceReais: priceReais || "0,00" }]);
   }
 
   function removeVariant(index: number) {
@@ -109,7 +112,7 @@ export function ProductForm({
       slug: slug || slugify(name),
       description,
       categoryId: categoryId || null,
-      basePriceCents: Math.round(parseFloat(priceReais || "0") * 100),
+      basePriceCents: parseReaisToCents(priceReais),
       isPersonalizable,
       allowsReadyModel,
       maxUploadImages,
@@ -126,7 +129,10 @@ export function ProductForm({
       ],
       variants: variants
         .filter((v) => v.name && v.sku)
-        .map((v) => ({ ...v, priceModifierCents: Number(v.priceModifierCents) })),
+        .map(({ priceReais: variantPriceReais, ...v }) => ({
+          ...v,
+          priceCents: parseReaisToCents(variantPriceReais),
+        })),
     };
 
     try {
@@ -192,9 +198,9 @@ export function ProductForm({
           <label className="label">Preço base (R$)</label>
           <input
             className="input"
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
+            placeholder="0,00"
             value={priceReais}
             onChange={(e) => setPriceReais(e.target.value)}
             required
@@ -374,12 +380,11 @@ export function ProductForm({
               />
               <input
                 className="input col-span-3"
-                type="number"
-                placeholder="+/- preço (centavos)"
-                value={v.priceModifierCents}
-                onChange={(e) =>
-                  updateVariant(i, { priceModifierCents: Number(e.target.value) })
-                }
+                type="text"
+                inputMode="decimal"
+                placeholder="Preço (R$) ex: 30,00"
+                value={v.priceReais}
+                onChange={(e) => updateVariant(i, { priceReais: e.target.value })}
               />
               <button
                 type="button"
