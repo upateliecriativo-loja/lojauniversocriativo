@@ -98,6 +98,10 @@ body {
   @apply w-full rounded-lg border border-wine-900/15 bg-sand-50 px-3 py-2 text-sm outline-none focus:border-wine-600;
 }
 
+.input-sm {
+  @apply px-2 py-1.5 text-sm;
+}
+
 .btn-primary {
   @apply rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20 disabled:cursor-not-allowed disabled:opacity-50;
 }

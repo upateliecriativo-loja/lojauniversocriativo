@@ -159,8 +159,8 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-10">
-      <section className="grid gap-5 rounded-2xl border border-wine-900/10 bg-white p-6 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <section className="grid gap-5 rounded-2xl border border-wine-900/10 bg-white p-6 sm:grid-cols-3">
+        <div className="sm:col-span-3">
           <label className="label">Nome do produto</label>
           <input
             className="input"
@@ -175,13 +175,13 @@ export function ProductForm({
 
         <div>
           <label className="label">Slug (URL)</label>
-          <input className="input" value={slug} onChange={(e) => setSlug(e.target.value)} required />
+          <input className="input input-sm" value={slug} onChange={(e) => setSlug(e.target.value)} required />
         </div>
 
         <div>
           <label className="label">Categoria</label>
           <select
-            className="input"
+            className="input input-sm"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
           >
@@ -197,7 +197,7 @@ export function ProductForm({
         <div>
           <label className="label">Preço base (R$)</label>
           <input
-            className="input"
+            className="input input-sm"
             type="text"
             inputMode="decimal"
             placeholder="0,00"
@@ -207,7 +207,7 @@ export function ProductForm({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-3">
           <label className="label">Descrição</label>
           <textarea
             className="input"
