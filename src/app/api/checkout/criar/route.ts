@@ -85,6 +85,7 @@ export async function POST(request: NextRequest) {
     isKitBuilder: boolean;
     kitId?: string;
     images: string[];
+    itemsCount: number;
   }> = [];
 
   for (const item of items) {
@@ -130,6 +131,7 @@ export async function POST(request: NextRequest) {
       isKitBuilder: Boolean(item.isKitBuilder),
       kitId: item.kitId,
       images: item.personalization?.images ?? [],
+      itemsCount: (variant?.unitsCount ?? 1) * quantity,
     });
   }
 
@@ -162,12 +164,15 @@ export async function POST(request: NextRequest) {
     .filter((i) => resolvedItems[i].isKitBuilder);
 
   if (kitBuilderIndices.length > 0) {
-    const distinctProducts = new Set(kitBuilderIndices.map((i) => resolvedItems[i].productId));
+    const totalItemsCount = kitBuilderIndices.reduce(
+      (sum, i) => sum + resolvedItems[i].itemsCount,
+      0,
+    );
     const kitBuilderRule = await prisma.discountRule.findFirst({
       where: { isKitBuilderRule: true, active: true },
     });
 
-    if (kitBuilderRule && distinctProducts.size >= kitBuilderRule.minQuantity) {
+    if (kitBuilderRule && totalItemsCount >= kitBuilderRule.minQuantity) {
       const baseTotals = kitBuilderIndices.map(
         (i) => resolvedItems[i].basePriceCents * resolvedItems[i].quantity,
       );

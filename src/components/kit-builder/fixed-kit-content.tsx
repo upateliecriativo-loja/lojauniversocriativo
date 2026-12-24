@@ -124,6 +124,10 @@ export function FixedKitContent({
       ) : null}
       <h1 className="font-display text-3xl text-wine-800">{kitName}</h1>
       <p className="mt-2 text-ink-900/70">{kitDescription}</p>
+      <p className="mt-4 text-sm text-ink-900/60">
+        Este kit já vem com os itens e quantidades definidos — personalize a foto de cada um
+        abaixo para adicionar ao carrinho.
+      </p>
 
       <div className="mt-8 space-y-4">
         {items.map((item) => {
@@ -160,7 +164,9 @@ export function FixedKitContent({
 
       <div className="mt-8 rounded-2xl border border-gold-400/40 bg-white p-6">
         <p className="text-sm text-ink-900/60">
-          {completedCount} de {items.length} itens personalizados
+          {allPersonalized
+            ? "Todos os itens do kit já foram personalizados ✓"
+            : `Personalize todos os itens do kit para continuar — faltam ${items.length - completedCount} de ${items.length}`}
         </p>
         <div className="mt-3 flex justify-between text-sm text-ink-900/60">
           <span>Subtotal</span>

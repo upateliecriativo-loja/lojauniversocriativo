@@ -43,8 +43,18 @@ export function KitBuilderContent({
   const [activeProductId, setActiveProductId] = useState<string | null>(null);
 
   const activeProduct = products.find((p) => p.id === activeProductId) ?? null;
-  const distinctCount = new Set(selections.map((s) => s.productId)).size;
-  const meetsMinimum = distinctCount >= minQuantity;
+
+  function getUnitsCount(selection: Selection) {
+    const product = products.find((p) => p.id === selection.productId);
+    const variant = product?.variants.find((v) => v.id === selection.variantId);
+    return variant?.unitsCount ?? 1;
+  }
+
+  const totalItemsCount = selections.reduce(
+    (sum, s) => sum + getUnitsCount(s) * s.quantity,
+    0,
+  );
+  const meetsMinimum = totalItemsCount >= minQuantity;
 
   function getBasePriceCents(selection: Selection) {
     const product = products.find((p) => p.id === selection.productId);
@@ -105,8 +115,9 @@ export function KitBuilderContent({
     <div className="mx-auto max-w-6xl px-6 py-12">
       <h1 className="font-display text-3xl text-wine-800">Monte seu kit</h1>
       <p className="mt-2 text-ink-900/70">
-        Escolha pelo menos {minQuantity} produtos e personalize cada um. O desconto é aplicado
-        automaticamente ao montar o kit.
+        Escolha pelo menos {minQuantity} itens — pode ser quantos produtos diferentes quiser, sem
+        limite máximo, e a mesma foto pode se repetir contando como um item a mais. O desconto é
+        aplicado automaticamente ao montar o kit.
       </p>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-3">
@@ -143,8 +154,8 @@ export function KitBuilderContent({
               meetsMinimum ? "text-sm text-wine-700" : "text-sm text-ink-900/60"
             }
           >
-            {distinctCount} de {minQuantity} produtos escolhidos
-            {!meetsMinimum ? ` — faltam ${minQuantity - distinctCount}` : ""}
+            {totalItemsCount} de {minQuantity} itens escolhidos
+            {!meetsMinimum ? ` — faltam ${minQuantity - totalItemsCount}` : ""}
           </p>
 
           {selections.length > 0 ? (
@@ -157,6 +168,7 @@ export function KitBuilderContent({
                   <span className="truncate">
                     {s.productName}
                     {s.variantName ? ` — ${s.variantName}` : ""}
+                    {getUnitsCount(s) > 1 ? ` (${getUnitsCount(s)} itens)` : ""}
                   </span>
                   <button
                     type="button"
