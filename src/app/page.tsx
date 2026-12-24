@@ -40,16 +40,16 @@ export default async function HomePage() {
             <p className="mt-5 max-w-lg text-sand-200/80">
               {config?.heroSubtitle}
             </p>
-            <div className="mt-8 flex gap-4">
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link
                 href="/loja"
-                className="rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20"
+                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-center text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20"
               >
                 Ver todos os produtos
               </Link>
               <Link
                 href="/kits"
-                className="rounded-full border border-gold-400/50 px-6 py-3 text-sm font-semibold text-gold-200 hover:bg-gold-400/10"
+                className="inline-flex items-center justify-center rounded-full border border-gold-400/50 px-6 py-3 text-center text-sm font-semibold text-gold-200 hover:bg-gold-400/10"
               >
                 Kits com desconto
               </Link>
