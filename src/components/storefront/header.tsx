@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ShoppingBag, User } from "lucide-react";
+import { User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { CartIcon } from "@/components/cart/cart-icon";
 
 export async function StorefrontHeader() {
   const categories = await prisma.category.findMany({
@@ -35,6 +36,9 @@ export async function StorefrontHeader() {
           <Link href="/kits" className="hover:text-wine-700">
             Kits com desconto
           </Link>
+          <Link href="/monte-seu-kit" className="hover:text-wine-700">
+            Monte seu kit
+          </Link>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -45,13 +49,7 @@ export async function StorefrontHeader() {
           >
             <User className="h-5 w-5" />
           </Link>
-          <Link
-            href="/carrinho"
-            className="rounded-full p-2 text-ink-900/70 hover:bg-wine-900/5 hover:text-wine-700"
-            aria-label="Carrinho"
-          >
-            <ShoppingBag className="h-5 w-5" />
-          </Link>
+          <CartIcon />
         </div>
       </div>
     </header>

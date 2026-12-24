@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { ImageCropModal } from "./image-crop-modal";
 
 export type ReadyModelItem = { url: string; alt: string };
 
@@ -10,40 +11,56 @@ export function ReadyModelUploader({
   maxImages,
   value,
   onChange,
+  aspect = 1,
 }: {
   maxImages: number;
   value: ReadyModelItem[];
   onChange: (items: ReadyModelItem[]) => void;
+  aspect?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
 
-  async function handleFiles(files: FileList | null) {
+  function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     setError(null);
+    const remainingSlots = maxImages - value.length;
+    const toCrop = Array.from(files)
+      .slice(0, remainingSlots)
+      .map((file) => URL.createObjectURL(file));
+    setCropQueue((prev) => [...prev, ...toCrop]);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function uploadCroppedBlob(blob: Blob) {
     setUploading(true);
     try {
-      const remainingSlots = maxImages - value.length;
-      const toUpload = Array.from(files).slice(0, remainingSlots);
-      const uploaded: ReadyModelItem[] = [];
-
-      for (const file of toUpload) {
-        const formData = new FormData();
-        formData.append("file", file);
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Falha ao enviar imagem.");
-        uploaded.push({ url: data.url, alt: "" });
-      }
-
-      onChange([...value, ...uploaded]);
+      const formData = new FormData();
+      formData.append("file", blob, "foto.jpg");
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Falha ao enviar imagem.");
+      onChange([...value, { url: data.url, alt: "" }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao enviar imagem.");
     } finally {
       setUploading(false);
-      if (inputRef.current) inputRef.current.value = "";
     }
+  }
+
+  function handleCropConfirm(blob: Blob) {
+    const [current, ...rest] = cropQueue;
+    if (current) URL.revokeObjectURL(current);
+    setCropQueue(rest);
+    uploadCroppedBlob(blob);
+  }
+
+  function handleCropCancel() {
+    const [current, ...rest] = cropQueue;
+    if (current) URL.revokeObjectURL(current);
+    setCropQueue(rest);
   }
 
   function removeAt(index: number) {
@@ -116,6 +133,15 @@ export function ReadyModelUploader({
         foto para o cliente na loja.
       </p>
       {error ? <p className="mt-1 text-xs text-wine-700">{error}</p> : null}
+
+      {cropQueue[0] ? (
+        <ImageCropModal
+          imageSrc={cropQueue[0]}
+          aspect={aspect}
+          onConfirm={handleCropConfirm}
+          onCancel={handleCropCancel}
+        />
+      ) : null}
     </div>
   );
 }

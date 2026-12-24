@@ -18,6 +18,7 @@ export type CartItem = {
   variantName?: string;
   finishId?: string;
   finishName?: string;
+  isKitBuilder?: boolean;
   image: string;
   unitPriceCents: number;
   quantity: number;
@@ -64,7 +65,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = useCallback((item: Omit<CartItem, "id">) => {
-    const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}`;
+    const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setItems((prev) => [...prev, { ...item, id }]);
   }, []);
 

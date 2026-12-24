@@ -39,6 +39,9 @@ export function CarrinhoContent() {
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="font-medium text-ink-900">{item.productName}</p>
+                      {item.isKitBuilder ? (
+                        <p className="text-xs text-wine-700">Parte do seu kit montado</p>
+                      ) : null}
                       {item.variantName ? (
                         <p className="text-sm text-ink-900/60">{item.variantName}</p>
                       ) : null}

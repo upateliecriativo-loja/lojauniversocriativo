@@ -7,7 +7,24 @@ export async function PATCH(
 ) {
   const { id } = await params;
   const body = await request.json();
-  const rule = await prisma.discountRule.update({ where: { id }, data: body });
+  const { isKitBuilderRule, ...rest } = body;
+
+  const rule = await prisma.$transaction(async (tx) => {
+    if (isKitBuilderRule === true) {
+      await tx.discountRule.updateMany({
+        data: { isKitBuilderRule: false },
+        where: { isKitBuilderRule: true, id: { not: id } },
+      });
+    }
+    return tx.discountRule.update({
+      where: { id },
+      data: {
+        ...rest,
+        ...(isKitBuilderRule !== undefined ? { isKitBuilderRule } : {}),
+      },
+    });
+  });
+
   return NextResponse.json(rule);
 }
 

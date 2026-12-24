@@ -7,22 +7,37 @@ import { ImageUploader } from "@/components/product/image-uploader";
 
 type KitItemDraft = { productId: string; quantity: number };
 
+export type KitEditData = {
+  id: string;
+  name: string;
+  description: string | null;
+  discountRuleId: string | null;
+  featured: boolean;
+  images: { url: string }[];
+  items: { productId: string; quantity: number }[];
+};
+
 export function KitForm({
   products,
   discountRules,
+  initialKit,
+  onDone,
 }: {
   products: { id: string; name: string }[];
   discountRules: { id: string; name: string }[];
+  initialKit?: KitEditData;
+  onDone?: () => void;
 }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [discountRuleId, setDiscountRuleId] = useState("");
-  const [featured, setFeatured] = useState(false);
-  const [images, setImages] = useState<string[]>([]);
-  const [items, setItems] = useState<KitItemDraft[]>([
-    { productId: products[0]?.id ?? "", quantity: 1 },
-  ]);
+  const isEditing = Boolean(initialKit);
+  const [name, setName] = useState(initialKit?.name ?? "");
+  const [description, setDescription] = useState(initialKit?.description ?? "");
+  const [discountRuleId, setDiscountRuleId] = useState(initialKit?.discountRuleId ?? "");
+  const [featured, setFeatured] = useState(initialKit?.featured ?? false);
+  const [images, setImages] = useState<string[]>(initialKit?.images.map((i) => i.url) ?? []);
+  const [items, setItems] = useState<KitItemDraft[]>(
+    initialKit?.items.length ? initialKit.items : [{ productId: products[0]?.id ?? "", quantity: 1 }],
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,8 +58,9 @@ export function KitForm({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/kits", {
-        method: "POST",
+      const url = isEditing ? `/api/admin/kits/${initialKit!.id}` : "/api/admin/kits";
+      const res = await fetch(url, {
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
@@ -57,15 +73,19 @@ export function KitForm({
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error ?? "Erro ao criar kit.");
+        throw new Error(data.error ?? "Erro ao salvar kit.");
       }
-      setName("");
-      setDescription("");
-      setImages([]);
-      setItems([{ productId: products[0]?.id ?? "", quantity: 1 }]);
+      if (isEditing) {
+        onDone?.();
+      } else {
+        setName("");
+        setDescription("");
+        setImages([]);
+        setItems([{ productId: products[0]?.id ?? "", quantity: 1 }]);
+      }
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao criar kit.");
+      setError(err instanceof Error ? err.message : "Erro ao salvar kit.");
     } finally {
       setSubmitting(false);
     }
@@ -140,9 +160,16 @@ export function KitForm({
 
       {error ? <p className="rounded-lg bg-wine-50 px-4 py-2 text-sm text-wine-700">{error}</p> : null}
 
-      <button type="submit" disabled={submitting} className="btn-primary">
-        {submitting ? "Salvando..." : "Criar kit"}
-      </button>
+      <div className="flex gap-3">
+        <button type="submit" disabled={submitting} className="btn-primary">
+          {submitting ? "Salvando..." : isEditing ? "Salvar alterações" : "Criar kit"}
+        </button>
+        {isEditing ? (
+          <button type="button" onClick={onDone} className="btn-secondary">
+            Cancelar
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }

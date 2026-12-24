@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateShipping, type ShippingProduct } from "@/lib/melhor-envio";
 import { mpPreference, centsToAmount } from "@/lib/mercadopago";
+import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
 
 type CheckoutItem = {
   productId: string;
   variantId?: string;
   finishId?: string;
   quantity: number;
+  isKitBuilder?: boolean;
   personalization: { mode: "upload" | "modelo-pronto"; images: string[] };
 };
 
@@ -68,7 +70,10 @@ export async function POST(request: NextRequest) {
     variantId?: string;
     productName: string;
     quantity: number;
+    basePriceCents: number;
+    finishExtraCents: number;
     unitPriceCents: number;
+    isKitBuilder: boolean;
     images: string[];
   }> = [];
 
@@ -80,7 +85,8 @@ export async function POST(request: NextRequest) {
     const variant = item.variantId ? product.variants.find((v) => v.id === item.variantId) : undefined;
     const finish = item.finishId ? finishMap.get(item.finishId) : undefined;
     const basePriceCents = variant?.priceCents ?? product.basePriceCents;
-    const unitPriceCents = basePriceCents + (finish?.extraCostCents ?? 0);
+    const finishExtraCents = finish?.extraCostCents ?? 0;
+    const unitPriceCents = basePriceCents + finishExtraCents;
 
     shippingProducts.push({
       id: product.id,
@@ -97,9 +103,43 @@ export async function POST(request: NextRequest) {
       variantId: variant?.id,
       productName: variant ? `${product.name} — ${variant.name}` : product.name,
       quantity: item.quantity,
+      basePriceCents,
+      finishExtraCents,
       unitPriceCents,
+      isKitBuilder: Boolean(item.isKitBuilder),
       images: item.personalization?.images ?? [],
     });
+  }
+
+  // "Monte seu kit": se houver 3+ produtos distintos marcados como parte de um kit
+  // montado pelo cliente, aplica a regra de desconto configurada no admin sobre o
+  // valor base desses itens (o acabamento continua cobrado à parte, sem desconto).
+  const kitBuilderIndices = resolvedItems
+    .map((_, i) => i)
+    .filter((i) => resolvedItems[i].isKitBuilder);
+
+  if (kitBuilderIndices.length > 0) {
+    const distinctProducts = new Set(kitBuilderIndices.map((i) => resolvedItems[i].productId));
+    const kitBuilderRule = await prisma.discountRule.findFirst({
+      where: { isKitBuilderRule: true, active: true },
+    });
+
+    if (kitBuilderRule && distinctProducts.size >= kitBuilderRule.minQuantity) {
+      const baseTotals = kitBuilderIndices.map(
+        (i) => resolvedItems[i].basePriceCents * resolvedItems[i].quantity,
+      );
+      const baseSubtotal = baseTotals.reduce((a, b) => a + b, 0);
+      const discountedBaseSubtotal = applyDiscountRule(baseSubtotal, kitBuilderRule);
+      const allocated = allocateProportionally(discountedBaseSubtotal, baseTotals);
+
+      kitBuilderIndices.forEach((i, k) => {
+        const item = resolvedItems[i];
+        const newBaseTotal = allocated[k];
+        const newBasePerUnit = Math.round(newBaseTotal / item.quantity);
+        item.basePriceCents = newBasePerUnit;
+        item.unitPriceCents = newBasePerUnit + item.finishExtraCents;
+      });
+    }
   }
 
   let shippingCents: number;

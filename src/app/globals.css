@@ -109,3 +109,25 @@ body {
 .btn-secondary {
   @apply flex items-center gap-1.5 rounded-full border border-wine-900/15 px-4 py-1.5 text-sm text-ink-900/70 transition-colors hover:border-wine-700 hover:text-wine-700;
 }
+
+@keyframes cart-bump {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+  55% {
+    transform: scale(1.2) rotate(10deg);
+  }
+  75% {
+    transform: scale(1.1) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-cart-bump {
+  animation: cart-bump 0.5s ease-in-out;
+}

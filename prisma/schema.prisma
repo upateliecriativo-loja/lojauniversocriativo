@@ -173,6 +173,10 @@ model DiscountRule {
   active      Boolean      @default(true)
   createdAt   DateTime     @default(now())
 
+  // Regra usada na página "Monte seu kit" (cliente escolhe produtos livremente).
+  // Apenas uma regra pode estar marcada como tal por vez.
+  isKitBuilderRule Boolean @default(false)
+
   products Product[]
   kits     Kit[]
 }

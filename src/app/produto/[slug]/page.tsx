@@ -49,6 +49,7 @@ export default async function ProductPage({
                 productSlug={product.slug}
                 productName={product.name}
                 basePriceCents={product.basePriceCents}
+                aspectRatio={product.widthCm / product.heightCm}
                 mainImage={mainImage?.url ?? ""}
                 variants={product.variants.map((v) => ({
                   id: v.id,

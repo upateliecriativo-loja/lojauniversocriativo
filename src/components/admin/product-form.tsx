@@ -303,6 +303,7 @@ export function ProductForm({
               maxImages={8}
               value={readyModelImages}
               onChange={setReadyModelImages}
+              aspect={widthCm / heightCm}
             />
           </div>
         </div>

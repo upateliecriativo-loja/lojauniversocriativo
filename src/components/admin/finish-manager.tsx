@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
-import { parseReaisToCents } from "@/lib/currency";
+import { parseReaisToCents, centsToReaisInput } from "@/lib/currency";
 
 type Finish = {
   id: string;
@@ -24,12 +24,30 @@ export function FinishManager({
   products: { id: string; name: string }[];
 }) {
   const router = useRouter();
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [isDefault, setIsDefault] = useState(false);
   const [extraCostReais, setExtraCostReais] = useState("0,00");
   const [productIds, setProductIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setIsDefault(false);
+    setExtraCostReais("0,00");
+    setProductIds([]);
+  }
+
+  function startEdit(finish: Finish) {
+    setEditingId(finish.id);
+    setName(finish.name);
+    setIsDefault(finish.isDefault);
+    setExtraCostReais(centsToReaisInput(finish.extraCostCents));
+    setProductIds(finish.products.map((p) => p.id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   function toggleProduct(id: string) {
     setProductIds((prev) =>
@@ -42,8 +60,9 @@ export function FinishManager({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/finishes", {
-        method: "POST",
+      const url = editingId ? `/api/admin/finishes/${editingId}` : "/api/admin/finishes";
+      const res = await fetch(url, {
+        method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
@@ -54,15 +73,12 @@ export function FinishManager({
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error ?? "Erro ao criar acabamento.");
+        throw new Error(data.error ?? "Erro ao salvar acabamento.");
       }
-      setName("");
-      setIsDefault(false);
-      setExtraCostReais("0,00");
-      setProductIds([]);
+      resetForm();
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao criar acabamento.");
+      setError(err instanceof Error ? err.message : "Erro ao salvar acabamento.");
     } finally {
       setSubmitting(false);
     }
@@ -155,9 +171,16 @@ export function FinishManager({
 
         {error ? <p className="text-sm text-wine-700">{error}</p> : null}
 
-        <button type="submit" disabled={submitting} className="btn-primary">
-          {submitting ? "Salvando..." : "Criar acabamento"}
-        </button>
+        <div className="flex gap-3">
+          <button type="submit" disabled={submitting} className="btn-primary">
+            {submitting ? "Salvando..." : editingId ? "Salvar alterações" : "Criar acabamento"}
+          </button>
+          {editingId ? (
+            <button type="button" onClick={resetForm} className="btn-secondary">
+              Cancelar
+            </button>
+          ) : null}
+        </div>
       </form>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-wine-900/10 bg-white">
@@ -210,13 +233,21 @@ export function FinishManager({
                   </button>
                 </td>
                 <td className="px-5 py-3 text-right">
-                  <button
-                    onClick={() => handleDelete(finish.id)}
-                    className="text-ink-900/40 hover:text-wine-700"
-                    aria-label="Excluir acabamento"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center justify-end gap-3">
+                    <button
+                      onClick={() => startEdit(finish)}
+                      className="text-xs text-ink-900/60 hover:text-wine-700"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      onClick={() => handleDelete(finish.id)}
+                      className="text-ink-900/40 hover:text-wine-700"
+                      aria-label="Excluir acabamento"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/format";
 import { DiscountRuleForm } from "@/components/admin/discount-rule-form";
 import { DeleteButton } from "@/components/admin/delete-button";
+import { KitBuilderRuleToggle } from "@/components/admin/kit-builder-rule-toggle";
 
 const TYPE_LABELS: Record<string, string> = {
   PERCENTAGE: "Percentual",
@@ -34,6 +35,7 @@ export default async function DiscountRulesPage() {
               <th className="px-5 py-3 font-medium">Tipo</th>
               <th className="px-5 py-3 font-medium">Valor</th>
               <th className="px-5 py-3 font-medium">Qtd. mínima</th>
+              <th className="px-5 py-3 font-medium">Monte seu kit</th>
               <th className="px-5 py-3"></th>
             </tr>
           </thead>
@@ -46,6 +48,9 @@ export default async function DiscountRulesPage() {
                   {rule.type === "PERCENTAGE" ? `${rule.value}%` : formatCents(rule.value)}
                 </td>
                 <td className="px-5 py-3 text-ink-900/60">{rule.minQuantity}</td>
+                <td className="px-5 py-3">
+                  <KitBuilderRuleToggle ruleId={rule.id} isActive={rule.isKitBuilderRule} />
+                </td>
                 <td className="px-5 py-3 text-right">
                   <DeleteButton
                     url={`/api/admin/discount-rules/${rule.id}`}

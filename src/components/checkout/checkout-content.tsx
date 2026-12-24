@@ -126,6 +126,7 @@ export function CheckoutContent() {
             variantId: i.variantId,
             finishId: i.finishId,
             quantity: i.quantity,
+            isKitBuilder: i.isKitBuilder,
             personalization: i.personalization,
           })),
         }),

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
-import { useCart } from "@/components/cart/cart-context";
+import { useCart, type CartItem } from "@/components/cart/cart-context";
 import { ImageUploader } from "./image-uploader";
 
 type Variant = {
@@ -38,17 +38,23 @@ export function ProductPersonalizer({
   readyModels,
   allowsReadyModel,
   maxUploadImages,
+  aspectRatio = 1,
+  onAdd,
+  addButtonLabel,
 }: {
   productId: string;
   productSlug: string;
   productName: string;
   basePriceCents: number;
   mainImage: string;
+  aspectRatio?: number;
   variants: Variant[];
   finishes: Finish[];
   readyModels: ReadyModel[];
   allowsReadyModel: boolean;
   maxUploadImages: number;
+  onAdd?: (item: Omit<CartItem, "id">) => void;
+  addButtonLabel?: string;
 }) {
   const { addItem } = useCart();
   const [variantId, setVariantId] = useState(variants[0]?.id);
@@ -129,7 +135,7 @@ export function ProductPersonalizer({
         ? [readyModels.find((m) => m.id === selectedModelId)?.url ?? ""]
         : uploadedImages;
 
-    addItem({
+    const item: Omit<CartItem, "id"> = {
       productId,
       productSlug,
       productName,
@@ -141,8 +147,14 @@ export function ProductPersonalizer({
       unitPriceCents,
       quantity: 1,
       personalization: { mode, images: personalizationImages },
-    });
+    };
 
+    if (onAdd) {
+      onAdd(item);
+      return;
+    }
+
+    addItem(item);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }
@@ -241,6 +253,7 @@ export function ProductPersonalizer({
             maxImages={maxUploadImages}
             value={uploadedImages}
             onChange={setUploadedImages}
+            aspect={aspectRatio}
           />
         ) : null}
 
@@ -382,7 +395,7 @@ export function ProductPersonalizer({
             : "cursor-not-allowed bg-sand-200 text-ink-900/40",
         )}
       >
-        {added ? "Adicionado ao carrinho ✓" : "Adicionar ao carrinho"}
+        {added ? "Adicionado ao carrinho ✓" : addButtonLabel ?? "Adicionar ao carrinho"}
       </button>
     </div>
   );
