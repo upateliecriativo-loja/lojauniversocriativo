@@ -227,8 +227,8 @@ enum OrderStatus {
 
 model Order {
   id            String      @id @default(cuid())
-  userId        String
-  user          User        @relation(fields: [userId], references: [id])
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id])
   addressId     String?
   address       Address?    @relation(fields: [addressId], references: [id])
   status        OrderStatus @default(AGUARDANDO_PAGAMENTO)
@@ -236,6 +236,30 @@ model Order {
   shippingCents Int         @default(0)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+
+  // Dados do cliente (checkout sem cadastro)
+  customerName  String?
+  customerEmail String?
+  customerCpf   String?
+  customerPhone String?
+
+  // Endereço de entrega informado no checkout (pedido avulso, sem Address salvo)
+  shippingRecipient  String?
+  shippingZipCode    String?
+  shippingStreet     String?
+  shippingNumber     String?
+  shippingComplement String?
+  shippingDistrict   String?
+  shippingCity       String?
+  shippingState      String?
+
+  // Frete escolhido
+  shippingServiceName String?
+
+  // Integração com o Mercado Pago
+  mpPreferenceId String?
+  mpPaymentId    String?
+  mpStatus       String?
 
   items OrderItem[]
 }

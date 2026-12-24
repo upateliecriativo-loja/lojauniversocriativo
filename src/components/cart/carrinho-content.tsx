@@ -95,13 +95,12 @@ export function CarrinhoContent() {
             <p className="mt-2 text-xs text-ink-900/50">
               Frete calculado na próxima etapa.
             </p>
-            <button
-              disabled
-              className="mt-6 w-full cursor-not-allowed rounded-full bg-sand-200 px-6 py-3 text-sm font-semibold text-ink-900/40"
-              title="Pagamento ainda não disponível"
+            <Link
+              href="/checkout"
+              className="mt-6 block w-full rounded-full bg-wine-700 px-6 py-3 text-center text-sm font-semibold text-gold-100 hover:bg-wine-800"
             >
-              Finalizar compra (em breve)
-            </button>
+              Finalizar compra
+            </Link>
           </div>
         </div>
       )}
