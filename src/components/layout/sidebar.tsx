@@ -31,8 +31,10 @@ export function Sidebar({
         href={logoHref}
         className="flex items-center gap-3 border-b border-sand-100/10 px-6 py-6"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-dark.png" alt="Universo Particular" className="h-14 w-auto object-contain" />
+        <span className="flex h-14 items-center rounded-lg bg-sand-100 px-2 py-1.5 shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Universo Particular" className="h-full w-auto object-contain" />
+        </span>
         <span className="font-display text-lg tracking-wide text-gold-200">
           {logoLabel}
         </span>
