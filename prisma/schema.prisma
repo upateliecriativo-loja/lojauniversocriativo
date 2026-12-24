@@ -173,7 +173,18 @@ model Kit {
   createdAt      DateTime      @default(now())
 
   items      KitItem[]
+  images     KitImage[]
   orderItems OrderItem[]
+}
+
+// Fotos de capa/vitrine do kit (o kit em si, não dos produtos individuais).
+model KitImage {
+  id        String   @id @default(cuid())
+  kitId     String
+  kit       Kit      @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
 }
 
 model KitItem {

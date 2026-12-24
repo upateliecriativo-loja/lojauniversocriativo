@@ -14,7 +14,11 @@ export default async function HomePage() {
     }),
     prisma.kit.findMany({
       where: { active: true, featured: true },
-      include: { items: { include: { product: true } }, discountRule: true },
+      include: {
+        items: { include: { product: true } },
+        images: { orderBy: { order: "asc" }, take: 1 },
+        discountRule: true,
+      },
       take: 2,
     }),
   ]);
@@ -77,8 +81,15 @@ export default async function HomePage() {
                   <Link
                     key={kit.id}
                     href={`/kits/${kit.slug}`}
-                    className="rounded-2xl border border-gold-400/40 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
+                    className="overflow-hidden rounded-2xl border border-gold-400/40 bg-white shadow-sm transition-shadow hover:shadow-lg"
                   >
+                    {kit.images[0] ? (
+                      <div className="aspect-video w-full overflow-hidden bg-sand-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={kit.images[0].url} alt={kit.name} className="h-full w-full object-cover" />
+                      </div>
+                    ) : null}
+                    <div className="p-6">
                     <p className="font-display text-xl text-wine-800">{kit.name}</p>
                     <p className="mt-2 text-sm text-ink-900/70">{kit.description}</p>
                     <ul className="mt-4 space-y-1 text-sm text-ink-900/60">
@@ -93,6 +104,7 @@ export default async function HomePage() {
                         {kit.discountRule.name}
                       </span>
                     ) : null}
+                    </div>
                   </Link>
                 ))}
               </div>

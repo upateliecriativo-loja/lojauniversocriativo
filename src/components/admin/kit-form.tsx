@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { ImageUploader } from "@/components/product/image-uploader";
 
 type KitItemDraft = { productId: string; quantity: number };
 
@@ -18,6 +19,7 @@ export function KitForm({
   const [description, setDescription] = useState("");
   const [discountRuleId, setDiscountRuleId] = useState("");
   const [featured, setFeatured] = useState(false);
+  const [images, setImages] = useState<string[]>([]);
   const [items, setItems] = useState<KitItemDraft[]>([
     { productId: products[0]?.id ?? "", quantity: 1 },
   ]);
@@ -49,6 +51,7 @@ export function KitForm({
           description,
           discountRuleId: discountRuleId || null,
           featured,
+          images,
           items,
         }),
       });
@@ -58,6 +61,7 @@ export function KitForm({
       }
       setName("");
       setDescription("");
+      setImages([]);
       setItems([{ productId: products[0]?.id ?? "", quantity: 1 }]);
       router.refresh();
     } catch (err) {
@@ -76,6 +80,10 @@ export function KitForm({
       <div>
         <label className="label">Descrição</label>
         <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+      <div>
+        <p className="label">Fotos do kit</p>
+        <ImageUploader maxImages={6} value={images} onChange={setImages} />
       </div>
       <div>
         <label className="label">Regra de desconto aplicada</label>

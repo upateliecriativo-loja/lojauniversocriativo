@@ -4,7 +4,11 @@ import { slugify } from "@/lib/slug";
 
 export async function GET() {
   const kits = await prisma.kit.findMany({
-    include: { items: { include: { product: true } }, discountRule: true },
+    include: {
+      items: { include: { product: true } },
+      images: { orderBy: { order: "asc" } },
+      discountRule: true,
+    },
     orderBy: { createdAt: "desc" },
   });
   return NextResponse.json(kits);
@@ -20,6 +24,8 @@ export async function POST(request: Request) {
     );
   }
 
+  const images: string[] = Array.isArray(body.images) ? body.images : [];
+
   const kit = await prisma.kit.create({
     data: {
       name: body.name,
@@ -33,8 +39,15 @@ export async function POST(request: Request) {
           quantity: item.quantity,
         })),
       },
+      images: {
+        create: images.map((url, i) => ({ url, order: i })),
+      },
     },
-    include: { items: { include: { product: true } }, discountRule: true },
+    include: {
+      items: { include: { product: true } },
+      images: { orderBy: { order: "asc" } },
+      discountRule: true,
+    },
   });
 
   return NextResponse.json(kit, { status: 201 });

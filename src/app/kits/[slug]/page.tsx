@@ -16,6 +16,7 @@ export default async function KitDetailPage({
     where: { slug },
     include: {
       items: { include: { product: { include: { images: { take: 1 } } } } },
+      images: { orderBy: { order: "asc" } },
       discountRule: true,
     },
   });
@@ -43,6 +44,16 @@ export default async function KitDetailPage({
       <StorefrontHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-6 py-12">
+          {kit.images.length > 0 ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-3">
+              {kit.images.map((img) => (
+                <div key={img.id} className="aspect-square overflow-hidden rounded-2xl bg-sand-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt={kit.name} className="h-full w-full object-cover" />
+                </div>
+              ))}
+            </div>
+          ) : null}
           <h1 className="font-display text-3xl text-wine-800">{kit.name}</h1>
           <p className="mt-2 text-ink-900/70">{kit.description}</p>
 

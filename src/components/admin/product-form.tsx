@@ -217,50 +217,56 @@ export function ProductForm({
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <input
-            id="active"
-            type="checkbox"
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-          />
-          <label htmlFor="active" className="text-sm">Ativo na loja</label>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            id="featured"
-            type="checkbox"
-            checked={featured}
-            onChange={(e) => setFeatured(e.target.checked)}
-          />
-          <label htmlFor="featured" className="text-sm">Produto em destaque</label>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <input
+              id="active"
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+            />
+            <label htmlFor="active" className="text-sm">Ativo na loja</label>
+          </div>
+          <div className="h-5 w-px bg-wine-900/15" />
+          <div className="flex items-center gap-2">
+            <input
+              id="featured"
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+            />
+            <label htmlFor="featured" className="text-sm">Produto em destaque</label>
+          </div>
         </div>
       </section>
 
       <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
         <h2 className="mb-4 font-display text-lg text-wine-800">Personalização</h2>
         <div className="grid gap-5 sm:grid-cols-3">
-          <div className="flex items-center gap-2">
-            <input
-              id="isPersonalizable"
-              type="checkbox"
-              checked={isPersonalizable}
-              onChange={(e) => setIsPersonalizable(e.target.checked)}
-            />
-            <label htmlFor="isPersonalizable" className="text-sm">
-              Produto é personalizável
-            </label>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              id="allowsReadyModel"
-              type="checkbox"
-              checked={allowsReadyModel}
-              onChange={(e) => setAllowsReadyModel(e.target.checked)}
-            />
-            <label htmlFor="allowsReadyModel" className="text-sm">
-              Permite escolher modelo pronto
-            </label>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <input
+                id="isPersonalizable"
+                type="checkbox"
+                checked={isPersonalizable}
+                onChange={(e) => setIsPersonalizable(e.target.checked)}
+              />
+              <label htmlFor="isPersonalizable" className="text-sm">
+                Produto é personalizável
+              </label>
+            </div>
+            <div className="h-5 w-px bg-wine-900/15" />
+            <div className="flex items-center gap-2">
+              <input
+                id="allowsReadyModel"
+                type="checkbox"
+                checked={allowsReadyModel}
+                onChange={(e) => setAllowsReadyModel(e.target.checked)}
+              />
+              <label htmlFor="allowsReadyModel" className="text-sm">
+                Permite escolher modelo pronto
+              </label>
+            </div>
           </div>
           <div>
             <label className="label">Máx. de fotos enviadas pelo cliente</label>

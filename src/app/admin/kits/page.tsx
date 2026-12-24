@@ -5,7 +5,11 @@ import { DeleteButton } from "@/components/admin/delete-button";
 export default async function AdminKitsPage() {
   const [kits, products, discountRules] = await Promise.all([
     prisma.kit.findMany({
-      include: { items: { include: { product: true } }, discountRule: true },
+      include: {
+        items: { include: { product: true } },
+        images: { orderBy: { order: "asc" } },
+        discountRule: true,
+      },
       orderBy: { createdAt: "desc" },
     }),
     prisma.product.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
@@ -26,10 +30,18 @@ export default async function AdminKitsPage() {
       <div className="mt-8 space-y-4">
         {kits.map((kit) => (
           <div key={kit.id} className="rounded-2xl border border-wine-900/10 bg-white p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="font-display text-lg text-wine-800">{kit.name}</p>
-                <p className="text-sm text-ink-900/60">{kit.description}</p>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand-100">
+                  {kit.images[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={kit.images[0].url} alt={kit.name} className="h-full w-full object-cover" />
+                  ) : null}
+                </div>
+                <div>
+                  <p className="font-display text-lg text-wine-800">{kit.name}</p>
+                  <p className="text-sm text-ink-900/60">{kit.description}</p>
+                </div>
               </div>
               <DeleteButton url={`/api/admin/kits/${kit.id}`} confirmText="Excluir este kit?" />
             </div>
