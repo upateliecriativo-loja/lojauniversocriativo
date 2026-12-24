@@ -102,6 +102,15 @@ export function ReadyModelUploader({
         ) : null}
       </div>
 
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple={maxImages > 1}
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
       <p className="mt-2 text-xs text-ink-900/50">
         JPG, PNG ou WEBP, até 20MB por foto. Dê um nome a cada modelo — ele aparece abaixo da
         foto para o cliente na loja.
