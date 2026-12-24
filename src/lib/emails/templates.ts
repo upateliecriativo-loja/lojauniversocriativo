@@ -10,6 +10,12 @@ function wrapper(bodyHtml: string): string {
       <div style="padding:28px 28px 32px;">
         ${bodyHtml}
       </div>
+      <div style="padding:16px 28px;border-top:1px solid rgba(91,14,24,0.08);">
+        <p style="margin:0;font-size:11px;color:#130a0880;font-family:Arial,sans-serif;line-height:1.5;">
+          Este é um e-mail automático — não é possível responder a ele. Precisa falar com a gente?
+          Chama no WhatsApp: <a href="https://wa.me/5547992817075" style="color:#5b0e18;">(47) 99281-7075</a>.
+        </p>
+      </div>
     </div>
   </div>`;
 }
