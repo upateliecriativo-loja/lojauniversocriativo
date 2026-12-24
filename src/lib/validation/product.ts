@@ -10,6 +10,7 @@ export const productVariantSchema = z.object({
   name: z.string().min(1),
   sku: z.string().min(1),
   priceCents: z.coerce.number().int().min(0),
+  unitsCount: z.coerce.number().int().min(1).max(50).default(1),
 });
 
 export const productSchema = z.object({
@@ -20,7 +21,7 @@ export const productSchema = z.object({
   basePriceCents: z.coerce.number().int().min(0),
   isPersonalizable: z.boolean().default(true),
   allowsReadyModel: z.boolean().default(true),
-  maxUploadImages: z.coerce.number().int().min(1).max(10),
+  maxUploadImages: z.coerce.number().int().min(1).max(30),
   weightGrams: z.coerce.number().int().min(1),
   widthCm: z.coerce.number().min(0.1),
   heightCm: z.coerce.number().min(0.1),

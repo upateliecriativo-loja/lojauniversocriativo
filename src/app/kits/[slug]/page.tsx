@@ -5,6 +5,8 @@ import { formatCents } from "@/lib/format";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 
+export const dynamic = "force-dynamic";
+
 export default async function KitDetailPage({
   params,
 }: {

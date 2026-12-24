@@ -9,6 +9,8 @@ const TYPE_LABELS: Record<string, string> = {
   FIXED_PRICE: "Preço fechado",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function DiscountRulesPage() {
   const rules = await prisma.discountRule.findMany({ orderBy: { createdAt: "desc" } });
 

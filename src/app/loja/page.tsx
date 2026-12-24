@@ -5,6 +5,8 @@ import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
 
+export const dynamic = "force-dynamic";
+
 export default async function LojaPage({
   searchParams,
 }: {

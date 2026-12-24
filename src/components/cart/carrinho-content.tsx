@@ -42,10 +42,15 @@ export function CarrinhoContent() {
                       {item.variantName ? (
                         <p className="text-sm text-ink-900/60">{item.variantName}</p>
                       ) : null}
+                      {item.finishName ? (
+                        <p className="text-sm text-ink-900/60">Acabamento: {item.finishName}</p>
+                      ) : null}
                       <p className="text-xs text-ink-900/50">
-                        {item.personalization.mode === "upload"
-                          ? `${item.personalization.images.length} foto(s) enviada(s)`
-                          : "Modelo pronto escolhido"}
+                        {item.personalization.images.length > 1
+                          ? `${item.personalization.images.length} foto(s) escolhidas`
+                          : item.personalization.mode === "upload"
+                            ? `${item.personalization.images.length} foto(s) enviada(s)`
+                            : "Modelo pronto escolhido"}
                       </p>
                     </div>
                     <button

@@ -19,10 +19,12 @@ export async function POST(request: Request) {
   }
 
   const { images, variants, categoryId, ...fields } = parsed.data;
+  const productCount = await prisma.product.count();
 
   const product = await prisma.product.create({
     data: {
       ...fields,
+      order: productCount,
       categoryId: categoryId || null,
       images: { create: images.map((img, i) => ({ ...img, order: i })) },
       variants: { create: variants },

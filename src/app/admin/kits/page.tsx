@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { KitForm } from "@/components/admin/kit-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminKitsPage() {
   const [kits, products, discountRules] = await Promise.all([
     prisma.kit.findMany({

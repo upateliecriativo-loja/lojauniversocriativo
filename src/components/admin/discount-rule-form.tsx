@@ -67,6 +67,7 @@ export function DiscountRuleForm() {
           placeholder={isMoneyValue ? "0,00" : "10"}
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          onFocus={(e) => e.target.select()}
           required
         />
       </div>

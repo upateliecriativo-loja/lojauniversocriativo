@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { SiteConfigForm } from "@/components/admin/site-config-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminSettingsPage() {
   const config = await prisma.siteConfig.upsert({
     where: { id: 1 },

@@ -5,6 +5,8 @@ import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductPersonalizer } from "@/components/product/product-personalizer";
 import { ProductGallery } from "@/components/product/product-gallery";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProductPage({
   params,
 }: {
@@ -17,6 +19,7 @@ export default async function ProductPage({
     include: {
       images: { orderBy: { order: "asc" } },
       variants: { where: { active: true } },
+      finishes: { where: { active: true }, orderBy: { order: "asc" } },
     },
   });
 
@@ -51,6 +54,12 @@ export default async function ProductPage({
                   id: v.id,
                   name: v.name,
                   priceCents: v.priceCents,
+                  unitsCount: v.unitsCount,
+                }))}
+                finishes={product.finishes.map((f) => ({
+                  id: f.id,
+                  name: f.name,
+                  isDefault: f.isDefault,
                 }))}
                 readyModels={readyModels.map((m) => ({
                   id: m.id,

@@ -7,6 +7,7 @@ import {
   Tag,
   Settings,
   Store,
+  Sparkles,
 } from "lucide-react";
 import { Sidebar, type SidebarNavItem } from "@/components/layout/sidebar";
 import { LogoutButton } from "@/components/admin/logout-button";
@@ -18,6 +19,7 @@ const navItems: SidebarNavItem[] = [
   { href: "/admin/produtos", label: "Produtos", icon: <Package className={iconClass} /> },
   { href: "/admin/categorias", label: "Categorias", icon: <FolderTree className={iconClass} /> },
   { href: "/admin/kits", label: "Kits", icon: <Layers className={iconClass} /> },
+  { href: "/admin/acabamentos", label: "Acabamentos", icon: <Sparkles className={iconClass} /> },
   { href: "/admin/descontos", label: "Regras de desconto", icon: <Tag className={iconClass} /> },
   {
     href: "/admin/configuracoes",

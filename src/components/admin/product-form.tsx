@@ -14,7 +14,7 @@ const PACKAGING_TYPES: { value: string; label: string }[] = [
   { value: "TUBO", label: "Tubo" },
 ];
 
-type Variant = { id?: string; name: string; sku: string; priceReais: string };
+type Variant = { id?: string; name: string; sku: string; priceReais: string; unitsCount: number };
 type ImageItem = { url: string; isReadyModel: boolean };
 
 export type ProductFormInitialData = {
@@ -35,7 +35,7 @@ export type ProductFormInitialData = {
   active: boolean;
   featured: boolean;
   images: ImageItem[];
-  variants: { id?: string; name: string; sku: string; priceCents: number }[];
+  variants: { id?: string; name: string; sku: string; priceCents: number; unitsCount: number }[];
 };
 
 export function ProductForm({
@@ -83,7 +83,7 @@ export function ProductForm({
 
   const [variants, setVariants] = useState<Variant[]>(
     initialData?.variants.map((v) => ({ ...v, priceReais: centsToReaisInput(v.priceCents) })) ?? [
-      { name: "Unidade", sku: "", priceReais: priceReais || "0,00" },
+      { name: "Unidade", sku: "", priceReais: priceReais || "0,00", unitsCount: 1 },
     ],
   );
 
@@ -95,7 +95,10 @@ export function ProductForm({
   }
 
   function addVariant() {
-    setVariants((prev) => [...prev, { name: "", sku: "", priceReais: priceReais || "0,00" }]);
+    setVariants((prev) => [
+      ...prev,
+      { name: "", sku: "", priceReais: priceReais || "0,00", unitsCount: 1 },
+    ]);
   }
 
   function removeVariant(index: number) {
@@ -203,6 +206,7 @@ export function ProductForm({
             placeholder="0,00"
             value={priceReais}
             onChange={(e) => setPriceReais(e.target.value)}
+            onFocus={(e) => e.target.select()}
             required
           />
         </div>
@@ -274,7 +278,7 @@ export function ProductForm({
               className="input"
               type="number"
               min={1}
-              max={10}
+              max={30}
               value={maxUploadImages}
               onChange={(e) => setMaxUploadImages(Number(e.target.value))}
             />
@@ -373,13 +377,13 @@ export function ProductForm({
           {variants.map((v, i) => (
             <div key={i} className="grid grid-cols-12 items-center gap-3">
               <input
-                className="input col-span-5"
+                className="input col-span-4"
                 placeholder="Nome (ex: Kit com 5 unidades)"
                 value={v.name}
                 onChange={(e) => updateVariant(i, { name: e.target.value })}
               />
               <input
-                className="input col-span-3"
+                className="input col-span-2"
                 placeholder="SKU"
                 value={v.sku}
                 onChange={(e) => updateVariant(i, { sku: e.target.value })}
@@ -391,6 +395,17 @@ export function ProductForm({
                 placeholder="Preço (R$) ex: 30,00"
                 value={v.priceReais}
                 onChange={(e) => updateVariant(i, { priceReais: e.target.value })}
+                onFocus={(e) => e.target.select()}
+              />
+              <input
+                className="input col-span-2"
+                type="number"
+                min={1}
+                max={50}
+                title="Quantas fotos/itens o cliente deve escolher nessa variação"
+                placeholder="Qtd. itens"
+                value={v.unitsCount}
+                onChange={(e) => updateVariant(i, { unitsCount: Number(e.target.value) || 1 })}
               />
               <button
                 type="button"
@@ -402,6 +417,11 @@ export function ProductForm({
             </div>
           ))}
         </div>
+        <p className="mt-3 text-xs text-ink-900/50">
+          &quot;Qtd. itens&quot; define quantas fotos o cliente precisa escolher quando
+          selecionar essa variação (ex: um kit de 3 unidades exige 3 escolhas, podendo repetir a
+          mesma foto).
+        </p>
       </section>
 
       {error ? (

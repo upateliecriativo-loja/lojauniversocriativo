@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 
+export const dynamic = "force-dynamic";
+
 export default async function KitsPage() {
   const kits = await prisma.kit.findMany({
     where: { active: true },

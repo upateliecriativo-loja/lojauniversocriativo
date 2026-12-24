@@ -16,6 +16,8 @@ export type CartItem = {
   productName: string;
   variantId?: string;
   variantName?: string;
+  finishId?: string;
+  finishName?: string;
   image: string;
   unitPriceCents: number;
   quantity: number;

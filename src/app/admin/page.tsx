@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Package, Layers, Tag, FolderTree } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboard() {
   const [productCount, kitCount, discountCount, categoryCount] = await Promise.all([
     prisma.product.count(),

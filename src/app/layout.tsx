@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/cart-context";
+import { WhatsappButton } from "@/components/storefront/whatsapp-button";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -18,7 +19,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-sand-50 text-ink-900">
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          {children}
+          <WhatsappButton />
+        </CartProvider>
       </body>
     </html>
   );

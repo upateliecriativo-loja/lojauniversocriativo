@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
 import { useCart } from "@/components/cart/cart-context";
@@ -11,12 +11,19 @@ type Variant = {
   id: string;
   name: string;
   priceCents: number;
+  unitsCount: number;
 };
 
 type ReadyModel = {
   id: string;
   url: string;
   alt: string | null;
+};
+
+type Finish = {
+  id: string;
+  name: string;
+  isDefault: boolean;
 };
 
 export function ProductPersonalizer({
@@ -26,6 +33,7 @@ export function ProductPersonalizer({
   basePriceCents,
   mainImage,
   variants,
+  finishes,
   readyModels,
   allowsReadyModel,
   maxUploadImages,
@@ -36,6 +44,7 @@ export function ProductPersonalizer({
   basePriceCents: number;
   mainImage: string;
   variants: Variant[];
+  finishes: Finish[];
   readyModels: ReadyModel[];
   allowsReadyModel: boolean;
   maxUploadImages: number;
@@ -49,21 +58,55 @@ export function ProductPersonalizer({
     readyModels[0]?.id,
   );
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [kitPicks, setKitPicks] = useState<string[]>([]);
+  const [finishId, setFinishId] = useState<string | undefined>(
+    finishes.find((f) => f.isDefault)?.id ?? finishes[0]?.id,
+  );
   const [added, setAdded] = useState(false);
 
   const selectedVariant = variants.find((v) => v.id === variantId);
   const unitPriceCents = selectedVariant?.priceCents ?? basePriceCents;
+  const unitsCount = selectedVariant?.unitsCount ?? 1;
+  const isKit = unitsCount > 1;
+  const selectedFinish = finishes.find((f) => f.id === finishId);
+
+  const pool = useMemo(
+    () => (mode === "modelo-pronto" ? readyModels.map((m) => m.url) : uploadedImages),
+    [mode, readyModels, uploadedImages],
+  );
+
+  function handleVariantChange(id: string) {
+    setVariantId(id);
+    setKitPicks([]);
+  }
+
+  function handleModeChange(newMode: "upload" | "modelo-pronto") {
+    setMode(newMode);
+    setKitPicks([]);
+  }
+
+  function addKitPick(url: string) {
+    if (kitPicks.length >= unitsCount) return;
+    setKitPicks((prev) => [...prev, url]);
+  }
+
+  function removeKitPick(index: number) {
+    setKitPicks((prev) => prev.filter((_, i) => i !== index));
+  }
 
   const canAdd = useMemo(() => {
+    if (finishes.length > 0 && !finishId) return false;
+    if (isKit) return kitPicks.length === unitsCount;
     if (mode === "modelo-pronto") return Boolean(selectedModelId);
     return uploadedImages.length > 0;
-  }, [mode, selectedModelId, uploadedImages]);
+  }, [finishes, finishId, isKit, kitPicks, unitsCount, mode, selectedModelId, uploadedImages]);
 
   function handleAddToCart() {
     if (!canAdd) return;
 
-    const personalizationImages =
-      mode === "modelo-pronto"
+    const personalizationImages = isKit
+      ? kitPicks
+      : mode === "modelo-pronto"
         ? [readyModels.find((m) => m.id === selectedModelId)?.url ?? ""]
         : uploadedImages;
 
@@ -73,6 +116,8 @@ export function ProductPersonalizer({
       productName,
       variantId: selectedVariant?.id,
       variantName: selectedVariant?.name,
+      finishId: selectedFinish?.id,
+      finishName: selectedFinish?.name,
       image: mainImage,
       unitPriceCents,
       quantity: 1,
@@ -99,7 +144,7 @@ export function ProductPersonalizer({
               <button
                 key={v.id}
                 type="button"
-                onClick={() => setVariantId(v.id)}
+                onClick={() => handleVariantChange(v.id)}
                 className={cn(
                   "rounded-full border px-4 py-1.5 text-sm",
                   variantId === v.id
@@ -114,14 +159,39 @@ export function ProductPersonalizer({
         </div>
       ) : null}
 
+      {finishes.length > 0 ? (
+        <div>
+          <p className="mb-2 text-sm font-medium text-ink-900">Acabamento</p>
+          <div className="flex flex-wrap gap-2">
+            {finishes.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFinishId(f.id)}
+                className={cn(
+                  "rounded-full border px-4 py-1.5 text-sm",
+                  finishId === f.id
+                    ? "border-wine-700 bg-wine-700 text-gold-100"
+                    : "border-wine-900/15 text-ink-900/70 hover:border-wine-700",
+                )}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div>
-        <p className="mb-2 text-sm font-medium text-ink-900">Personalização</p>
+        <p className="mb-2 text-sm font-medium text-ink-900">
+          {isKit ? `Personalização (escolha ${unitsCount} fotos)` : "Personalização"}
+        </p>
 
         {allowsReadyModel ? (
           <div className="mb-4 flex gap-2">
             <button
               type="button"
-              onClick={() => setMode("modelo-pronto")}
+              onClick={() => handleModeChange("modelo-pronto")}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm",
                 mode === "modelo-pronto"
@@ -133,7 +203,7 @@ export function ProductPersonalizer({
             </button>
             <button
               type="button"
-              onClick={() => setMode("upload")}
+              onClick={() => handleModeChange("upload")}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm",
                 mode === "upload"
@@ -146,7 +216,81 @@ export function ProductPersonalizer({
           </div>
         ) : null}
 
-        {mode === "modelo-pronto" ? (
+        {mode === "upload" ? (
+          <ImageUploader
+            maxImages={maxUploadImages}
+            value={uploadedImages}
+            onChange={setUploadedImages}
+          />
+        ) : null}
+
+        {isKit ? (
+          <div className="mt-4 space-y-4">
+            <div>
+              <p className="mb-2 text-xs text-ink-900/60">
+                Clique nas fotos abaixo para escolher, podendo repetir a mesma foto mais de
+                uma vez.
+              </p>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                {pool.map((url, i) => (
+                  <button
+                    key={url + i}
+                    type="button"
+                    onClick={() => addKitPick(url)}
+                    disabled={kitPicks.length >= unitsCount}
+                    className="relative aspect-square overflow-hidden rounded-xl border-2 border-transparent hover:border-wine-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+                {pool.length === 0 ? (
+                  <p className="col-span-full text-sm text-ink-900/50">
+                    {mode === "upload"
+                      ? "Envie suas fotos acima para poder escolher."
+                      : "Nenhum modelo pronto disponível."}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-medium text-ink-900">
+                {kitPicks.length} de {unitsCount} escolhidas
+              </p>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                {Array.from({ length: unitsCount }).map((_, i) => {
+                  const url = kitPicks[i];
+                  return (
+                    <div
+                      key={i}
+                      className="relative aspect-square overflow-hidden rounded-xl border-2 border-dashed border-wine-900/20 bg-sand-100"
+                    >
+                      {url ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={url} alt="" className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => removeKitPick(i)}
+                            className="absolute right-1.5 top-1.5 rounded-full bg-ink-900/70 p-1 text-sand-100"
+                            aria-label="Remover escolha"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      ) : (
+                        <span className="flex h-full items-center justify-center text-xs text-ink-900/40">
+                          Item {i + 1}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : mode === "modelo-pronto" ? (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {readyModels.map((model) => (
               <button
@@ -174,13 +318,7 @@ export function ProductPersonalizer({
               </button>
             ))}
           </div>
-        ) : (
-          <ImageUploader
-            maxImages={maxUploadImages}
-            value={uploadedImages}
-            onChange={setUploadedImages}
-          />
-        )}
+        ) : null}
       </div>
 
       <button

@@ -109,6 +109,20 @@ model Product {
   orderItems     OrderItem[]
   discountRule   DiscountRule?    @relation(fields: [discountRuleId], references: [id])
   discountRuleId String?
+  finishes       Finish[]         @relation("ProductFinishes")
+}
+
+// Tipos de acabamento (ex: fosco, brilho, com moldura) que um produto pode oferecer.
+// O cliente escolhe um acabamento na compra; um deles pode ser marcado como padrão.
+model Finish {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  products Product[] @relation("ProductFinishes")
 }
 
 // Imagens do produto: tanto fotos ilustrativas do produto quanto "modelos prontos"
@@ -132,6 +146,7 @@ model ProductVariant {
   name        String // ex: "A4", "A5", "Pacote com 5 unidades"
   sku         String  @unique
   priceCents  Int // preço final desta variação (em centavos)
+  unitsCount  Int     @default(1) // quantas fotos/itens o cliente deve escolher (kits de N unidades)
   active      Boolean @default(true)
 
   orderItems OrderItem[]

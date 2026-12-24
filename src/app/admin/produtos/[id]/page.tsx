@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductForm } from "@/components/admin/product-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function EditProductPage({
   params,
 }: {
@@ -50,6 +52,7 @@ export default async function EditProductPage({
               name: v.name,
               sku: v.sku,
               priceCents: v.priceCents,
+              unitsCount: v.unitsCount,
             })),
           }}
         />
