@@ -76,7 +76,7 @@ export function ProductPersonalizer({
   const isKit = unitsCount > 1;
   const selectedFinish = finishes.find((f) => f.id === finishId);
   const basePriceForVariant = selectedVariant?.priceCents ?? basePriceCents;
-  const unitPriceCents = basePriceForVariant + (selectedFinish?.extraCostCents ?? 0);
+  const unitPriceCents = basePriceForVariant + (selectedFinish?.extraCostCents ?? 0) * unitsCount;
 
   const pool = useMemo(
     () =>

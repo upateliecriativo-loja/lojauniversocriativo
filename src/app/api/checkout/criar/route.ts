@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     const variant = item.variantId ? product.variants.find((v) => v.id === item.variantId) : undefined;
     const finish = item.finishId ? finishMap.get(item.finishId) : undefined;
     const basePriceCents = variant?.priceCents ?? product.basePriceCents;
-    const finishExtraCents = finish?.extraCostCents ?? 0;
+    const finishExtraCents = (finish?.extraCostCents ?? 0) * (variant?.unitsCount ?? 1);
     const unitPriceCents = basePriceCents + finishExtraCents;
 
     shippingProducts.push({
