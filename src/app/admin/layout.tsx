@@ -8,6 +8,7 @@ import {
   Settings,
   Store,
   Sparkles,
+  ClipboardList,
 } from "lucide-react";
 import { Sidebar, type SidebarNavItem } from "@/components/layout/sidebar";
 import { LogoutButton } from "@/components/admin/logout-button";
@@ -16,6 +17,7 @@ const iconClass = "h-4 w-4 shrink-0";
 
 const navItems: SidebarNavItem[] = [
   { href: "/admin", label: "Dashboard", icon: <LayoutDashboard className={iconClass} />, exact: true },
+  { href: "/admin/pedidos", label: "Pedidos", icon: <ClipboardList className={iconClass} /> },
   { href: "/admin/produtos", label: "Produtos", icon: <Package className={iconClass} /> },
   { href: "/admin/categorias", label: "Categorias", icon: <FolderTree className={iconClass} /> },
   { href: "/admin/kits", label: "Kits", icon: <Layers className={iconClass} /> },
