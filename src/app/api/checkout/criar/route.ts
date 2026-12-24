@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { calculateShipping, type ShippingProduct } from "@/lib/melhor-envio";
 import { mpPreference, centsToAmount } from "@/lib/mercadopago";
 import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
+import { resend, EMAIL_FROM } from "@/lib/resend";
+import { orderReceivedEmail } from "@/lib/emails/templates";
 
 type CheckoutItem = {
   productId: string;
@@ -305,6 +307,16 @@ export async function POST(request: NextRequest) {
       where: { id: order.id },
       data: { mpPreferenceId: preference.id },
     });
+
+    const { subject, html } = orderReceivedEmail({
+      orderId: order.id,
+      customerName: customer.name,
+      totalCents,
+      trackLink: `${origin}/checkout/retorno?pedido=${order.id}`,
+    });
+    resend.emails
+      .send({ from: EMAIL_FROM, to: customer.email, subject, html })
+      .catch((err) => console.error("Falha ao enviar e-mail de pedido recebido:", err));
 
     return NextResponse.json({ orderId: order.id, initPoint: preference.init_point });
   } catch (err) {

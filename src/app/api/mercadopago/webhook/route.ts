@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { mpPayment } from "@/lib/mercadopago";
+import { resend, EMAIL_FROM } from "@/lib/resend";
+import { paymentApprovedEmail } from "@/lib/emails/templates";
 
 function mapPaymentStatus(status: string | undefined) {
   switch (status) {
@@ -39,6 +41,11 @@ async function handleNotification(request: NextRequest) {
 
   const newStatus = mapPaymentStatus(payment.status);
 
+  const existingOrder = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { status: true, customerEmail: true, customerName: true, totalCents: true },
+  });
+
   await prisma.order.update({
     where: { id: orderId },
     data: {
@@ -49,6 +56,20 @@ async function handleNotification(request: NextRequest) {
   }).catch((err) => {
     console.error("Falha ao atualizar pedido via webhook:", err);
   });
+
+  // Evita reenviar o e-mail em notificações repetidas do mesmo pagamento:
+  // só dispara quando o pedido está virando PAGO agora, não se já estava.
+  if (newStatus === "PAGO" && existingOrder && existingOrder.status !== "PAGO" && existingOrder.customerEmail) {
+    const { subject, html } = paymentApprovedEmail({
+      orderId,
+      customerName: existingOrder.customerName ?? "",
+      totalCents: existingOrder.totalCents,
+      trackLink: `${request.nextUrl.origin}/checkout/retorno?pedido=${orderId}`,
+    });
+    resend.emails
+      .send({ from: EMAIL_FROM, to: existingOrder.customerEmail, subject, html })
+      .catch((err) => console.error("Falha ao enviar e-mail de pagamento aprovado:", err));
+  }
 
   return NextResponse.json({ received: true });
 }

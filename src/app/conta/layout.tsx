@@ -1,5 +1,6 @@
-import { User, Package, MapPin, Heart, LogOut } from "lucide-react";
+import { User, Package, MapPin, Heart } from "lucide-react";
 import { Sidebar, type SidebarNavItem } from "@/components/layout/sidebar";
+import { CustomerLogoutButton } from "@/components/account/logout-button";
 
 const iconClass = "h-4 w-4 shrink-0";
 
@@ -17,12 +18,7 @@ export default function ContaLayout({ children }: { children: React.ReactNode })
         logoHref="/"
         logoLabel="Minha Conta"
         items={navItems}
-        footer={
-          <button className="flex items-center gap-2 text-xs text-sand-300/70 hover:text-gold-200">
-            <LogOut className="h-3.5 w-3.5" />
-            Sair
-          </button>
-        }
+        footer={<CustomerLogoutButton />}
       />
       <main className="flex-1 bg-sand-50">
         <div className="mx-auto max-w-5xl px-8 py-10">{children}</div>

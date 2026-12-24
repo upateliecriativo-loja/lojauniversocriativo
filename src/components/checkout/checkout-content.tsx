@@ -310,7 +310,7 @@ export function CheckoutContent() {
             disabled={submitting}
             className="w-full rounded-full bg-wine-700 px-6 py-3 text-sm font-semibold text-gold-100 hover:bg-wine-800 disabled:opacity-50"
           >
-            {submitting ? "Processando..." : "Pagar com Mercado Pago"}
+            {submitting ? "Processando..." : "Ir para pagamento"}
           </button>
         </div>
       </form>
