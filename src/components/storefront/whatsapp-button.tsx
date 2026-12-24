@@ -1,16 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { normalizeWhatsappDigits } from "@/lib/contact-links";
 
-const WHATSAPP_NUMBER = "5547992817075";
+const DEFAULT_WHATSAPP_NUMBER = "5547992817075";
 
-export function WhatsappButton() {
+export function WhatsappButton({ whatsapp }: { whatsapp?: string | null }) {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin") || pathname === "/login") return null;
 
+  const number = whatsapp ? normalizeWhatsappDigits(whatsapp) : DEFAULT_WHATSAPP_NUMBER;
+
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+      href={`https://wa.me/${number}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Fale conosco no WhatsApp"

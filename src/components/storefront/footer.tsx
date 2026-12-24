@@ -1,8 +1,13 @@
-"use client";
-
 import Link from "next/link";
+import { getSiteConfig } from "@/lib/site-config";
+import { whatsappLink, instagramLink } from "@/lib/contact-links";
 
-export function StorefrontFooter() {
+export async function StorefrontFooter() {
+  const config = await getSiteConfig();
+  const contactEmail = config?.contactEmail || "contato@universoparticular.art.br";
+  const whatsapp = config?.whatsapp;
+  const instagram = config?.instagram;
+
   return (
     <footer className="mt-20 border-t border-wine-900/10 bg-ink-900 text-sand-200">
       <div className="mx-auto max-w-6xl px-6 py-12 grid gap-10 sm:grid-cols-3">
@@ -23,7 +28,35 @@ export function StorefrontFooter() {
         <div className="text-sm">
           <p className="font-medium text-gold-100">Atendimento</p>
           <ul className="mt-2 space-y-1 text-sand-300/80">
-            <li>contato@universoparticular.com.br</li>
+            <li>
+              <a href={`mailto:${contactEmail}`} className="hover:text-gold-200">
+                {contactEmail}
+              </a>
+            </li>
+            {whatsapp ? (
+              <li>
+                <a
+                  href={whatsappLink(whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gold-200"
+                >
+                  {whatsapp}
+                </a>
+              </li>
+            ) : null}
+            {instagram ? (
+              <li>
+                <a
+                  href={instagramLink(instagram)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gold-200"
+                >
+                  {instagram}
+                </a>
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>
