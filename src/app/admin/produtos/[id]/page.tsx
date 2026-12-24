@@ -46,7 +46,7 @@ export default async function EditProductPage({
             featured: product.featured,
             images: product.images
               .sort((a, b) => a.order - b.order)
-              .map((i) => ({ url: i.url, isReadyModel: i.isReadyModel })),
+              .map((i) => ({ url: i.url, alt: i.alt, isReadyModel: i.isReadyModel })),
             variants: product.variants.map((v) => ({
               id: v.id,
               name: v.name,

@@ -18,6 +18,7 @@ export async function POST(request: Request) {
 
   const productIds: string[] = Array.isArray(body.productIds) ? body.productIds : [];
   const isDefault = Boolean(body.isDefault);
+  const extraCostCents = Number.isFinite(body.extraCostCents) ? Math.max(0, Math.round(body.extraCostCents)) : 0;
 
   const finish = await prisma.$transaction(async (tx) => {
     if (isDefault) {
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
         name: body.name,
         active: body.active ?? true,
         isDefault,
+        extraCostCents,
         products: { connect: productIds.map((id) => ({ id })) },
       },
       include: { products: { select: { id: true, name: true } } },

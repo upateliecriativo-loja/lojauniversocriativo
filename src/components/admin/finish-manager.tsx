@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { formatCents } from "@/lib/format";
+import { parseReaisToCents } from "@/lib/currency";
 
 type Finish = {
   id: string;
   name: string;
   active: boolean;
   isDefault: boolean;
+  extraCostCents: number;
   products: { id: string; name: string }[];
 };
 
@@ -23,6 +26,7 @@ export function FinishManager({
   const router = useRouter();
   const [name, setName] = useState("");
   const [isDefault, setIsDefault] = useState(false);
+  const [extraCostReais, setExtraCostReais] = useState("0,00");
   const [productIds, setProductIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +45,12 @@ export function FinishManager({
       const res = await fetch("/api/admin/finishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, isDefault, productIds }),
+        body: JSON.stringify({
+          name,
+          isDefault,
+          extraCostCents: parseReaisToCents(extraCostReais),
+          productIds,
+        }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -49,6 +58,7 @@ export function FinishManager({
       }
       setName("");
       setIsDefault(false);
+      setExtraCostReais("0,00");
       setProductIds([]);
       router.refresh();
     } catch (err) {
@@ -88,7 +98,7 @@ export function FinishManager({
         onSubmit={handleCreate}
         className="space-y-5 rounded-2xl border border-wine-900/10 bg-white p-6"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label className="label">Nome do acabamento</label>
             <input
@@ -97,6 +107,18 @@ export function FinishManager({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+            />
+          </div>
+          <div>
+            <label className="label">Custo adicional (R$)</label>
+            <input
+              className="input"
+              type="text"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={extraCostReais}
+              onChange={(e) => setExtraCostReais(e.target.value)}
+              onFocus={(e) => e.target.select()}
             />
           </div>
           <div className="flex items-center gap-2 pt-7">
@@ -143,6 +165,7 @@ export function FinishManager({
           <thead className="bg-sand-100/60 text-left text-ink-900/60">
             <tr>
               <th className="px-5 py-3 font-medium">Nome</th>
+              <th className="px-5 py-3 font-medium">Custo adicional</th>
               <th className="px-5 py-3 font-medium">Produtos</th>
               <th className="px-5 py-3 font-medium">Padrão</th>
               <th className="px-5 py-3 font-medium">Status</th>
@@ -153,6 +176,9 @@ export function FinishManager({
             {finishes.map((finish) => (
               <tr key={finish.id} className="border-t border-wine-900/5">
                 <td className="px-5 py-3 font-medium text-ink-900">{finish.name}</td>
+                <td className="px-5 py-3 text-ink-900/60">
+                  {finish.extraCostCents > 0 ? `+${formatCents(finish.extraCostCents)}` : "Grátis"}
+                </td>
                 <td className="px-5 py-3 text-ink-900/60">
                   {finish.products.length > 0
                     ? finish.products.map((p) => p.name).join(", ")

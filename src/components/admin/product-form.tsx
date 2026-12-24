@@ -6,6 +6,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { slugify } from "@/lib/slug";
 import { parseReaisToCents, centsToReaisInput } from "@/lib/currency";
 import { ImageUploader } from "@/components/product/image-uploader";
+import { ReadyModelUploader, type ReadyModelItem } from "@/components/product/ready-model-uploader";
 
 const PACKAGING_TYPES: { value: string; label: string }[] = [
   { value: "ENVELOPE", label: "Envelope" },
@@ -15,7 +16,7 @@ const PACKAGING_TYPES: { value: string; label: string }[] = [
 ];
 
 type Variant = { id?: string; name: string; sku: string; priceReais: string; unitsCount: number };
-type ImageItem = { url: string; isReadyModel: boolean };
+type ImageItem = { url: string; alt: string | null; isReadyModel: boolean };
 
 export type ProductFormInitialData = {
   id: string;
@@ -77,8 +78,10 @@ export function ProductForm({
   const [productImages, setProductImages] = useState<string[]>(
     initialData?.images.filter((i) => !i.isReadyModel).map((i) => i.url) ?? [],
   );
-  const [readyModelImages, setReadyModelImages] = useState<string[]>(
-    initialData?.images.filter((i) => i.isReadyModel).map((i) => i.url) ?? [],
+  const [readyModelImages, setReadyModelImages] = useState<ReadyModelItem[]>(
+    initialData?.images
+      .filter((i) => i.isReadyModel)
+      .map((i) => ({ url: i.url, alt: i.alt ?? "" })) ?? [],
   );
 
   const [variants, setVariants] = useState<Variant[]>(
@@ -127,8 +130,12 @@ export function ProductForm({
       active,
       featured,
       images: [
-        ...productImages.map((url) => ({ url, isReadyModel: false })),
-        ...readyModelImages.map((url) => ({ url, isReadyModel: true })),
+        ...productImages.map((url) => ({ url, alt: null, isReadyModel: false })),
+        ...readyModelImages.map((item) => ({
+          url: item.url,
+          alt: item.alt || null,
+          isReadyModel: true,
+        })),
       ],
       variants: variants
         .filter((v) => v.name && v.sku)
@@ -292,7 +299,7 @@ export function ProductForm({
           </div>
           <div>
             <p className="label">Modelos prontos (cliente escolhe em vez de enviar foto)</p>
-            <ImageUploader
+            <ReadyModelUploader
               maxImages={8}
               value={readyModelImages}
               onChange={setReadyModelImages}

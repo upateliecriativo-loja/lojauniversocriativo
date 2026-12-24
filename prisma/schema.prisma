@@ -115,12 +115,13 @@ model Product {
 // Tipos de acabamento (ex: fosco, brilho, com moldura) que um produto pode oferecer.
 // O cliente escolhe um acabamento na compra; um deles pode ser marcado como padrão.
 model Finish {
-  id        String   @id @default(cuid())
-  name      String
-  active    Boolean  @default(true)
-  isDefault Boolean  @default(false)
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  active         Boolean  @default(true)
+  isDefault      Boolean  @default(false)
+  extraCostCents Int      @default(0) // custo adicional cobrado do cliente ao escolher este acabamento
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
 
   products Product[] @relation("ProductFinishes")
 }

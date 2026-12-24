@@ -24,6 +24,7 @@ type Finish = {
   id: string;
   name: string;
   isDefault: boolean;
+  extraCostCents: number;
 };
 
 export function ProductPersonalizer({
@@ -65,13 +66,17 @@ export function ProductPersonalizer({
   const [added, setAdded] = useState(false);
 
   const selectedVariant = variants.find((v) => v.id === variantId);
-  const unitPriceCents = selectedVariant?.priceCents ?? basePriceCents;
   const unitsCount = selectedVariant?.unitsCount ?? 1;
   const isKit = unitsCount > 1;
   const selectedFinish = finishes.find((f) => f.id === finishId);
+  const basePriceForVariant = selectedVariant?.priceCents ?? basePriceCents;
+  const unitPriceCents = basePriceForVariant + (selectedFinish?.extraCostCents ?? 0);
 
   const pool = useMemo(
-    () => (mode === "modelo-pronto" ? readyModels.map((m) => m.url) : uploadedImages),
+    () =>
+      mode === "modelo-pronto"
+        ? readyModels.map((m) => ({ url: m.url, alt: m.alt }))
+        : uploadedImages.map((url) => ({ url, alt: null as string | null })),
     [mode, readyModels, uploadedImages],
   );
 
@@ -90,9 +95,23 @@ export function ProductPersonalizer({
     setKitPicks((prev) => [...prev, url]);
   }
 
-  function removeKitPick(index: number) {
-    setKitPicks((prev) => prev.filter((_, i) => i !== index));
+  function removeKitPick(url: string) {
+    setKitPicks((prev) => {
+      const index = prev.lastIndexOf(url);
+      if (index === -1) return prev;
+      return prev.filter((_, i) => i !== index);
+    });
   }
+
+  const groupedKitPicks = useMemo(() => {
+    const order: string[] = [];
+    const counts = new Map<string, number>();
+    for (const url of kitPicks) {
+      if (!counts.has(url)) order.push(url);
+      counts.set(url, (counts.get(url) ?? 0) + 1);
+    }
+    return order.map((url) => ({ url, count: counts.get(url)! }));
+  }, [kitPicks]);
 
   const canAdd = useMemo(() => {
     if (finishes.length > 0 && !finishId) return false;
@@ -176,6 +195,7 @@ export function ProductPersonalizer({
                 )}
               >
                 {f.name}
+                {f.extraCostCents > 0 ? ` (+${formatCents(f.extraCostCents)})` : ""}
               </button>
             ))}
           </div>
@@ -184,7 +204,7 @@ export function ProductPersonalizer({
 
       <div>
         <p className="mb-2 text-sm font-medium text-ink-900">
-          {isKit ? `Personalização (escolha ${unitsCount} fotos)` : "Personalização"}
+          {isKit ? `Escolha sua imagem (escolha ${unitsCount} fotos)` : "Escolha sua imagem"}
         </p>
 
         {allowsReadyModel ? (
@@ -232,17 +252,23 @@ export function ProductPersonalizer({
                 uma vez.
               </p>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                {pool.map((url, i) => (
-                  <button
-                    key={url + i}
-                    type="button"
-                    onClick={() => addKitPick(url)}
-                    disabled={kitPicks.length >= unitsCount}
-                    className="relative aspect-square overflow-hidden rounded-xl border-2 border-transparent hover:border-wine-700 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="h-full w-full object-cover" />
-                  </button>
+                {pool.map((item, i) => (
+                  <div key={item.url + i}>
+                    <button
+                      type="button"
+                      onClick={() => addKitPick(item.url)}
+                      disabled={kitPicks.length >= unitsCount}
+                      className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-transparent hover:border-wine-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.url} alt="" className="h-full w-full object-cover" />
+                    </button>
+                    {item.alt ? (
+                      <p className="mt-1 truncate text-center text-xs text-ink-900/60">
+                        {item.alt}
+                      </p>
+                    ) : null}
+                  </div>
                 ))}
                 {pool.length === 0 ? (
                   <p className="col-span-full text-sm text-ink-900/50">
@@ -255,71 +281,95 @@ export function ProductPersonalizer({
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-medium text-ink-900">
+              <p
+                className={cn(
+                  "mb-2 text-xs font-medium",
+                  kitPicks.length === unitsCount ? "text-wine-700" : "text-ink-900",
+                )}
+              >
                 {kitPicks.length} de {unitsCount} escolhidas
+                {kitPicks.length < unitsCount
+                  ? ` — faltam ${unitsCount - kitPicks.length}`
+                  : ""}
               </p>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                {Array.from({ length: unitsCount }).map((_, i) => {
-                  const url = kitPicks[i];
-                  return (
-                    <div
-                      key={i}
-                      className="relative aspect-square overflow-hidden rounded-xl border-2 border-dashed border-wine-900/20 bg-sand-100"
+                {groupedKitPicks.map((group) => (
+                  <div
+                    key={group.url}
+                    className="relative aspect-square overflow-hidden rounded-xl border-2 border-wine-700/40 bg-sand-100"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={group.url} alt="" className="h-full w-full object-cover" />
+                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-wine-700 px-2 py-0.5 text-xs font-semibold text-gold-100">
+                      ×{group.count}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeKitPick(group.url)}
+                      className="absolute right-1.5 top-1.5 rounded-full bg-ink-900/70 p-1 text-sand-100"
+                      aria-label="Remover uma unidade desta foto"
                     >
-                      {url ? (
-                        <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={url} alt="" className="h-full w-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={() => removeKitPick(i)}
-                            className="absolute right-1.5 top-1.5 rounded-full bg-ink-900/70 p-1 text-sand-100"
-                            aria-label="Remover escolha"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </>
-                      ) : (
-                        <span className="flex h-full items-center justify-center text-xs text-ink-900/40">
-                          Item {i + 1}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {Array.from({ length: Math.max(0, unitsCount - kitPicks.length) }).map((_, i) => (
+                  <div
+                    key={`empty-${i}`}
+                    className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-wine-900/20 bg-sand-100 text-xs text-ink-900/40"
+                  >
+                    vazio
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         ) : mode === "modelo-pronto" ? (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {readyModels.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                onClick={() => setSelectedModelId(model.id)}
-                className={cn(
-                  "relative aspect-square overflow-hidden rounded-xl border-2",
-                  selectedModelId === model.id
-                    ? "border-wine-700"
-                    : "border-transparent",
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={model.url}
-                  alt={model.alt ?? "Modelo pronto"}
-                  className="h-full w-full object-cover"
-                />
-                {selectedModelId === model.id ? (
-                  <span className="absolute right-1.5 top-1.5 rounded-full bg-wine-700 p-1 text-gold-100">
-                    <Check className="h-3 w-3" />
-                  </span>
+              <div key={model.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedModelId(model.id)}
+                  className={cn(
+                    "relative aspect-square w-full overflow-hidden rounded-xl border-2",
+                    selectedModelId === model.id
+                      ? "border-wine-700"
+                      : "border-transparent",
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={model.url}
+                    alt={model.alt ?? "Modelo pronto"}
+                    className="h-full w-full object-cover"
+                  />
+                  {selectedModelId === model.id ? (
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-wine-700 p-1 text-gold-100">
+                      <Check className="h-3 w-3" />
+                    </span>
+                  ) : null}
+                </button>
+                {model.alt ? (
+                  <p className="mt-1 truncate text-center text-xs text-ink-900/60">
+                    {model.alt}
+                  </p>
                 ) : null}
-              </button>
+              </div>
             ))}
           </div>
         ) : null}
       </div>
+
+      {!canAdd ? (
+        <p className="text-sm text-wine-700">
+          {isKit && kitPicks.length < unitsCount
+            ? `Escolha mais ${unitsCount - kitPicks.length} foto(s) para completar o kit de ${unitsCount} itens.`
+            : finishes.length > 0 && !finishId
+              ? "Escolha um acabamento para continuar."
+              : "Escolha uma foto para continuar."}
+        </p>
+      ) : null}
 
       <button
         type="button"

@@ -60,6 +60,7 @@ export default async function ProductPage({
                   id: f.id,
                   name: f.name,
                   isDefault: f.isDefault,
+                  extraCostCents: f.extraCostCents,
                 }))}
                 readyModels={readyModels.map((m) => ({
                   id: m.id,
