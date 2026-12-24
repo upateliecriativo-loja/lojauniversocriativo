@@ -6,14 +6,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminSettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ melhorenvio?: string; melhorenvio_debug?: string }>;
+  searchParams: Promise<{ melhorenvio?: string }>;
 }) {
   const config = await prisma.siteConfig.upsert({
     where: { id: 1 },
     update: {},
     create: { id: 1 },
   });
-  const { melhorenvio, melhorenvio_debug } = await searchParams;
+  const { melhorenvio } = await searchParams;
   const connected = Boolean(config.melhorEnvioAccessToken);
 
   return (
@@ -37,11 +37,6 @@ export default async function AdminSettingsPage({
         {melhorenvio === "erro" || melhorenvio === "erro_state" ? (
           <p className="mt-3 rounded-lg bg-wine-50 px-3 py-2 text-sm text-wine-700">
             Não foi possível conectar. Tente novamente.
-            {melhorenvio_debug ? (
-              <span className="mt-1 block font-mono text-xs break-all text-wine-900/70">
-                {melhorenvio_debug}
-              </span>
-            ) : null}
           </p>
         ) : null}
 
