@@ -10,6 +10,7 @@ type CheckoutItem = {
   finishId?: string;
   quantity: number;
   isKitBuilder?: boolean;
+  kitId?: string;
   personalization: { mode: "upload" | "modelo-pronto"; images: string[] };
 };
 
@@ -56,13 +57,21 @@ export async function POST(request: NextRequest) {
 
   const productIds = [...new Set(items.map((i) => i.productId))];
   const finishIds = [...new Set(items.map((i) => i.finishId).filter((id): id is string => Boolean(id)))];
+  const kitIds = [...new Set(items.map((i) => i.kitId).filter((id): id is string => Boolean(id)))];
 
-  const [products, finishes] = await Promise.all([
+  const [products, finishes, kits] = await Promise.all([
     prisma.product.findMany({ where: { id: { in: productIds } }, include: { variants: true } }),
     prisma.finish.findMany({ where: { id: { in: finishIds } } }),
+    kitIds.length
+      ? prisma.kit.findMany({
+          where: { id: { in: kitIds }, active: true },
+          include: { items: true, discountRule: true },
+        })
+      : Promise.resolve([]),
   ]);
   const productMap = new Map(products.map((p) => [p.id, p]));
   const finishMap = new Map(finishes.map((f) => [f.id, f]));
+  const kitMap = new Map(kits.map((k) => [k.id, k]));
 
   const shippingProducts: ShippingProduct[] = [];
   const resolvedItems: Array<{
@@ -74,6 +83,7 @@ export async function POST(request: NextRequest) {
     finishExtraCents: number;
     unitPriceCents: number;
     isKitBuilder: boolean;
+    kitId?: string;
     images: string[];
   }> = [];
 
@@ -82,6 +92,17 @@ export async function POST(request: NextRequest) {
     if (!product || item.quantity < 1) {
       return NextResponse.json({ error: "Item do carrinho inválido." }, { status: 400 });
     }
+
+    let quantity = item.quantity;
+    if (item.kitId) {
+      const kit = kitMap.get(item.kitId);
+      const canonicalItem = kit?.items.find((ki) => ki.productId === item.productId);
+      if (!kit || !canonicalItem) {
+        return NextResponse.json({ error: "Item de kit inválido." }, { status: 400 });
+      }
+      quantity = canonicalItem.quantity;
+    }
+
     const variant = item.variantId ? product.variants.find((v) => v.id === item.variantId) : undefined;
     const finish = item.finishId ? finishMap.get(item.finishId) : undefined;
     const basePriceCents = variant?.priceCents ?? product.basePriceCents;
@@ -95,20 +116,42 @@ export async function POST(request: NextRequest) {
       length: product.depthCm,
       weight: product.weightGrams / 1000,
       insuranceValue: unitPriceCents / 100,
-      quantity: item.quantity,
+      quantity,
     });
 
     resolvedItems.push({
       productId: product.id,
       variantId: variant?.id,
       productName: variant ? `${product.name} — ${variant.name}` : product.name,
-      quantity: item.quantity,
+      quantity,
       basePriceCents,
       finishExtraCents,
       unitPriceCents,
       isKitBuilder: Boolean(item.isKitBuilder),
+      kitId: item.kitId,
       images: item.personalization?.images ?? [],
     });
+  }
+
+  // Kits fixos (montados pelo admin): confere se todos os itens oficiais do kit
+  // foram enviados (nenhum faltando, nenhum a mais) antes de aplicar o desconto.
+  for (const kitId of kitIds) {
+    const kit = kitMap.get(kitId);
+    if (!kit) {
+      return NextResponse.json({ error: "Kit indisponível." }, { status: 400 });
+    }
+    const submitted = resolvedItems.filter((i) => i.kitId === kitId);
+    const submittedProductIds = new Set(submitted.map((i) => i.productId));
+    const canonicalProductIds = new Set(kit.items.map((ki) => ki.productId));
+    const complete =
+      submittedProductIds.size === canonicalProductIds.size &&
+      [...canonicalProductIds].every((id) => submittedProductIds.has(id));
+    if (!complete) {
+      return NextResponse.json(
+        { error: "Faltam itens para completar o kit. Personalize todos os produtos do kit." },
+        { status: 400 },
+      );
+    }
   }
 
   // "Monte seu kit": se houver 3+ produtos distintos marcados como parte de um kit
@@ -140,6 +183,28 @@ export async function POST(request: NextRequest) {
         item.unitPriceCents = newBasePerUnit + item.finishExtraCents;
       });
     }
+  }
+
+  // Kits fixos: aplica o desconto configurado no próprio kit sobre o valor base
+  // dos seus itens (acabamentos continuam cobrados à parte, sem desconto).
+  for (const kitId of kitIds) {
+    const kit = kitMap.get(kitId)!;
+    if (!kit.discountRule) continue;
+
+    const indices = resolvedItems
+      .map((_, i) => i)
+      .filter((i) => resolvedItems[i].kitId === kitId);
+    const baseTotals = indices.map((i) => resolvedItems[i].basePriceCents * resolvedItems[i].quantity);
+    const baseSubtotal = baseTotals.reduce((a, b) => a + b, 0);
+    const discountedBaseSubtotal = applyDiscountRule(baseSubtotal, kit.discountRule);
+    const allocated = allocateProportionally(discountedBaseSubtotal, baseTotals);
+
+    indices.forEach((i, k) => {
+      const item = resolvedItems[i];
+      const newBasePerUnit = Math.round(allocated[k] / item.quantity);
+      item.basePriceCents = newBasePerUnit;
+      item.unitPriceCents = newBasePerUnit + item.finishExtraCents;
+    });
   }
 
   let shippingCents: number;
@@ -181,6 +246,7 @@ export async function POST(request: NextRequest) {
         create: resolvedItems.map((item) => ({
           productId: item.productId,
           variantId: item.variantId,
+          kitId: item.kitId,
           quantity: item.quantity,
           unitPriceCents: item.unitPriceCents,
           personalizationImages: {

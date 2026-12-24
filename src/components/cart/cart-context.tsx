@@ -19,6 +19,8 @@ export type CartItem = {
   finishId?: string;
   finishName?: string;
   isKitBuilder?: boolean;
+  kitId?: string;
+  kitName?: string;
   image: string;
   unitPriceCents: number;
   quantity: number;

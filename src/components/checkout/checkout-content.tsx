@@ -77,6 +77,7 @@ export function CheckoutContent() {
             productId: i.productId,
             variantId: i.variantId,
             quantity: i.quantity,
+            kitId: i.kitId,
           })),
         }),
       });
@@ -127,6 +128,7 @@ export function CheckoutContent() {
             finishId: i.finishId,
             quantity: i.quantity,
             isKitBuilder: i.isKitBuilder,
+            kitId: i.kitId,
             personalization: i.personalization,
           })),
         }),
