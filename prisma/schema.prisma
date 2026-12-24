@@ -282,4 +282,9 @@ model SiteConfig {
   whatsapp     String?
   instagram    String?
   footerText   String?
+
+  // Melhor Envio — token OAuth para cálculo de frete
+  melhorEnvioAccessToken  String?
+  melhorEnvioRefreshToken String?
+  melhorEnvioExpiresAt    DateTime?
 }
