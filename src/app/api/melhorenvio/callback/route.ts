@@ -30,6 +30,8 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error(err);
     redirectBase.searchParams.set("melhorenvio", "erro");
+    const message = err instanceof Error ? err.message : String(err);
+    redirectBase.searchParams.set("melhorenvio_debug", message.slice(0, 300));
   }
 
   const response = NextResponse.redirect(redirectBase);
