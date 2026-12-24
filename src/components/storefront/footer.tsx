@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteConfig } from "@/lib/site-config";
 import { whatsappLink, instagramLink } from "@/lib/contact-links";
+import { MailIcon, WhatsappIcon, InstagramIcon } from "@/components/storefront/contact-icons";
 
 export async function StorefrontFooter() {
   const config = await getSiteConfig();
@@ -29,7 +30,8 @@ export async function StorefrontFooter() {
           <p className="font-medium text-gold-100">Atendimento</p>
           <ul className="mt-2 space-y-1 text-sand-300/80">
             <li>
-              <a href={`mailto:${contactEmail}`} className="hover:text-gold-200">
+              <a href={`mailto:${contactEmail}`} className="flex items-center gap-1.5 hover:text-gold-200">
+                <MailIcon />
                 {contactEmail}
               </a>
             </li>
@@ -39,8 +41,9 @@ export async function StorefrontFooter() {
                   href={whatsappLink(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold-200"
+                  className="flex items-center gap-1.5 hover:text-gold-200"
                 >
+                  <WhatsappIcon />
                   {whatsapp}
                 </a>
               </li>
@@ -51,8 +54,9 @@ export async function StorefrontFooter() {
                   href={instagramLink(instagram)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold-200"
+                  className="flex items-center gap-1.5 hover:text-gold-200"
                 >
+                  <InstagramIcon />
                   {instagram}
                 </a>
               </li>
