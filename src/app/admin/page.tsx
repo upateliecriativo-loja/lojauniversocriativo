@@ -111,7 +111,7 @@ export default async function AdminDashboard() {
     }
   }
   const topProducts = [...productTotals.values()]
-    .sort((a, b) => b.revenueCents - a.revenueCents)
+    .sort((a, b) => b.quantity - a.quantity)
     .slice(0, 5);
 
   const countByStatus = new Map(statusCounts.map((s) => [s.status, s._count]));
@@ -156,7 +156,7 @@ export default async function AdminDashboard() {
 
         <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
           <h2 className="font-display text-lg text-wine-800">Mais vendidos</h2>
-          <p className="mt-1 text-xs text-ink-900/50">Por receita, entre pedidos pagos.</p>
+          <p className="mt-1 text-xs text-ink-900/50">Por quantidade, entre pedidos pagos.</p>
           <div className="mt-4">
             <TopProductsList data={topProducts} />
           </div>

@@ -7,7 +7,7 @@ export function TopProductsList({ data }: { data: TopProductRow[] }) {
     return <p className="text-sm text-ink-900/50">Nenhuma venda registrada ainda.</p>;
   }
 
-  const max = Math.max(...data.map((d) => d.revenueCents), 1);
+  const max = Math.max(...data.map((d) => d.quantity), 1);
 
   return (
     <div className="space-y-3">
@@ -19,14 +19,14 @@ export function TopProductsList({ data }: { data: TopProductRow[] }) {
               {row.name}
             </span>
             <span className="shrink-0 text-ink-900/60">
-              {formatCents(row.revenueCents)}{" "}
-              <span className="text-ink-900/40">· {row.quantity} un.</span>
+              {row.quantity} un.{" "}
+              <span className="text-ink-900/40">· {formatCents(row.revenueCents)}</span>
             </span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-sand-100">
             <div
               className="h-full rounded-full bg-gradient-to-r from-gold-400 to-gold-600"
-              style={{ width: `${Math.max(4, (row.revenueCents / max) * 100)}%` }}
+              style={{ width: `${Math.max(4, (row.quantity / max) * 100)}%` }}
             />
           </div>
         </div>
