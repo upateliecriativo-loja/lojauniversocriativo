@@ -65,7 +65,7 @@ export function OrderStatusStepper({
             disabled={saving}
             onClick={() => updateStatus(s)}
             className={cn(
-              "rounded-full px-3 py-1.5 text-xs font-medium transition disabled:opacity-50",
+              "cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
               isCurrent
                 ? cn(style.dot, "text-white shadow-sm")
                 : "bg-sand-100 text-ink-900/50 hover:bg-sand-200",
@@ -80,7 +80,7 @@ export function OrderStatusStepper({
         disabled={saving}
         onClick={() => updateStatus("CANCELADO")}
         className={cn(
-          "ml-2 rounded-full px-3 py-1.5 text-xs font-medium transition disabled:opacity-50",
+          "ml-2 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
           value === "CANCELADO"
             ? "bg-red-500 text-white shadow-sm"
             : "bg-sand-100 text-red-700/60 hover:bg-red-50",
