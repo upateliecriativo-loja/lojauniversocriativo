@@ -68,7 +68,7 @@ export default async function OrderDetailPage({
             })}
           </p>
         </div>
-        <OrderStatusSelect orderId={order.id} status={order.status} />
+        <OrderStatusSelect orderId={order.id} status={order.status} showAdvance />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">

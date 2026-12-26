@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
-import { OrderStatusBadge } from "@/components/admin/order-status-badge";
+import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatusValue } from "@/lib/order-status";
 
 export const dynamic = "force-dynamic";
@@ -110,7 +110,7 @@ export default async function OrdersPage({
                   {formatCents(order.totalCents)}
                 </td>
                 <td className="px-5 py-3">
-                  <OrderStatusBadge status={order.status} />
+                  <OrderStatusSelect orderId={order.id} status={order.status} showAdvance />
                 </td>
               </tr>
             ))}
