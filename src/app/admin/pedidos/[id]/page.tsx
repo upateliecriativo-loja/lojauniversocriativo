@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/format";
-import { OrderStatusSelect } from "@/components/admin/order-status-select";
+import { OrderStatusStepper } from "@/components/admin/order-status-stepper";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +68,7 @@ export default async function OrderDetailPage({
             })}
           </p>
         </div>
-        <OrderStatusSelect orderId={order.id} status={order.status} showAdvance />
+        <OrderStatusStepper orderId={order.id} status={order.status} />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">

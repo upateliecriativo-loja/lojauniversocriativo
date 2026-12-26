@@ -110,7 +110,7 @@ export default async function OrdersPage({
                   {formatCents(order.totalCents)}
                 </td>
                 <td className="px-5 py-3">
-                  <OrderStatusSelect orderId={order.id} status={order.status} showAdvance />
+                  <OrderStatusSelect orderId={order.id} status={order.status} />
                 </td>
               </tr>
             ))}
