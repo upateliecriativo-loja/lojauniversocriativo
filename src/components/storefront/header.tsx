@@ -10,8 +10,8 @@ export async function StorefrontHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-wine-900/10 bg-sand-50/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="flex items-center">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+        <Link href="/" className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
@@ -20,7 +20,28 @@ export async function StorefrontHeader() {
           />
         </Link>
 
-        <div className="flex items-center gap-4">
+        <nav className="hidden flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm font-medium text-ink-900/80 md:flex">
+          <Link href="/loja" className="max-w-[7rem] text-center leading-snug hover:text-wine-700">
+            Todos os produtos
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              href={`/loja?categoria=${c.slug}`}
+              className="max-w-[7rem] text-center leading-snug hover:text-wine-700"
+            >
+              {c.name}
+            </Link>
+          ))}
+          <Link href="/kits" className="max-w-[7rem] text-center leading-snug hover:text-wine-700">
+            Kits com desconto
+          </Link>
+          <Link href="/monte-seu-kit" className="max-w-[7rem] text-center leading-snug hover:text-wine-700">
+            Monte seu kit
+          </Link>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-4">
           <Link
             href="/conta"
             className="rounded-full p-2 text-ink-900/70 hover:bg-wine-900/5 hover:text-wine-700"
@@ -31,27 +52,6 @@ export async function StorefrontHeader() {
           <CartIcon />
         </div>
       </div>
-
-      <nav className="hidden flex-wrap items-center justify-center gap-x-7 gap-y-2 border-t border-wine-900/5 px-6 py-2.5 text-sm font-medium text-ink-900/80 md:flex">
-        <Link href="/loja" className="whitespace-nowrap hover:text-wine-700">
-          Todos os produtos
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/loja?categoria=${c.slug}`}
-            className="whitespace-nowrap hover:text-wine-700"
-          >
-            {c.name}
-          </Link>
-        ))}
-        <Link href="/kits" className="whitespace-nowrap hover:text-wine-700">
-          Kits com desconto
-        </Link>
-        <Link href="/monte-seu-kit" className="whitespace-nowrap hover:text-wine-700">
-          Monte seu kit
-        </Link>
-      </nav>
     </header>
   );
 }
