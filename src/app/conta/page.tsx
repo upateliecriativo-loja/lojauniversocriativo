@@ -5,9 +5,14 @@ import { RequestAccessForm } from "@/components/account/request-access-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function ContaPage() {
+export default async function ContaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ erro?: string }>;
+}) {
   const cookieStore = await cookies();
   const email = await verifyCustomerSessionValue(cookieStore.get(CUSTOMER_SESSION_COOKIE)?.value);
+  const { erro } = await searchParams;
 
   if (email) {
     return (
@@ -30,6 +35,11 @@ export default async function ContaPage() {
         Acompanhe seus pedidos sem precisar de senha: digite o e-mail usado na
         compra e enviamos um link de acesso.
       </p>
+      {erro === "link_invalido" ? (
+        <p className="mt-4 rounded-lg bg-wine-50 px-3 py-2 text-sm text-wine-700">
+          Esse link de acesso é inválido ou expirou. Peça um novo abaixo.
+        </p>
+      ) : null}
       <div className="mt-6">
         <RequestAccessForm />
       </div>
