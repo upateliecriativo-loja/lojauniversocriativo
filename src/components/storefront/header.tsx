@@ -20,27 +20,6 @@ export async function StorefrontHeader() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium text-ink-900/80 md:flex">
-          <Link href="/loja" className="hover:text-wine-700">
-            Todos os produtos
-          </Link>
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              href={`/loja?categoria=${c.slug}`}
-              className="hover:text-wine-700"
-            >
-              {c.name}
-            </Link>
-          ))}
-          <Link href="/kits" className="hover:text-wine-700">
-            Kits com desconto
-          </Link>
-          <Link href="/monte-seu-kit" className="hover:text-wine-700">
-            Monte seu kit
-          </Link>
-        </nav>
-
         <div className="flex items-center gap-4">
           <Link
             href="/conta"
@@ -52,6 +31,27 @@ export async function StorefrontHeader() {
           <CartIcon />
         </div>
       </div>
+
+      <nav className="hidden flex-wrap items-center justify-center gap-x-7 gap-y-2 border-t border-wine-900/5 px-6 py-2.5 text-sm font-medium text-ink-900/80 md:flex">
+        <Link href="/loja" className="whitespace-nowrap hover:text-wine-700">
+          Todos os produtos
+        </Link>
+        {categories.map((c) => (
+          <Link
+            key={c.id}
+            href={`/loja?categoria=${c.slug}`}
+            className="whitespace-nowrap hover:text-wine-700"
+          >
+            {c.name}
+          </Link>
+        ))}
+        <Link href="/kits" className="whitespace-nowrap hover:text-wine-700">
+          Kits com desconto
+        </Link>
+        <Link href="/monte-seu-kit" className="whitespace-nowrap hover:text-wine-700">
+          Monte seu kit
+        </Link>
+      </nav>
     </header>
   );
 }
