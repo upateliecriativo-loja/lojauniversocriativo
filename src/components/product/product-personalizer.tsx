@@ -41,6 +41,7 @@ export function ProductPersonalizer({
   aspectRatio = 1,
   onAdd,
   addButtonLabel,
+  initialSelection,
 }: {
   productId: string;
   productSlug: string;
@@ -55,19 +56,31 @@ export function ProductPersonalizer({
   maxUploadImages: number;
   onAdd?: (item: Omit<CartItem, "id">) => void;
   addButtonLabel?: string;
+  initialSelection?: Omit<CartItem, "id">;
 }) {
   const { addItem } = useCart();
-  const [variantId, setVariantId] = useState(variants[0]?.id);
+  const initialUnitsCount = initialSelection
+    ? (variants.find((v) => v.id === initialSelection.variantId)?.unitsCount ?? 1)
+    : 1;
+  const [variantId, setVariantId] = useState(initialSelection?.variantId ?? variants[0]?.id);
   const [mode, setMode] = useState<"upload" | "modelo-pronto">(
-    allowsReadyModel ? "modelo-pronto" : "upload",
+    initialSelection?.personalization.mode ?? (allowsReadyModel ? "modelo-pronto" : "upload"),
   );
   const [selectedModelId, setSelectedModelId] = useState<string | undefined>(
-    readyModels[0]?.id,
+    initialSelection && initialUnitsCount === 1 && initialSelection.personalization.mode === "modelo-pronto"
+      ? readyModels.find((m) => m.url === initialSelection.personalization.images[0])?.id
+      : readyModels[0]?.id,
   );
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [kitPicks, setKitPicks] = useState<string[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<string[]>(
+    initialSelection && initialUnitsCount === 1 && initialSelection.personalization.mode === "upload"
+      ? initialSelection.personalization.images
+      : [],
+  );
+  const [kitPicks, setKitPicks] = useState<string[]>(
+    initialSelection && initialUnitsCount > 1 ? initialSelection.personalization.images : [],
+  );
   const [finishId, setFinishId] = useState<string | undefined>(
-    finishes.find((f) => f.isDefault)?.id ?? finishes[0]?.id,
+    initialSelection?.finishId ?? finishes.find((f) => f.isDefault)?.id ?? finishes[0]?.id,
   );
   const [added, setAdded] = useState(false);
 

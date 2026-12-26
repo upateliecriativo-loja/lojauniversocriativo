@@ -222,6 +222,7 @@ export function FixedKitContent({
               maxUploadImages={activeKitItem.product.maxUploadImages}
               onAdd={(item) => handlePersonalize(activeKitItem.kitItemId, item)}
               addButtonLabel="Salvar personalização"
+              initialSelection={selections[activeKitItem.kitItemId]}
             />
           </div>
         </div>
