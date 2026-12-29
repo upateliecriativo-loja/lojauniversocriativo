@@ -177,6 +177,20 @@ enum DiscountType {
   FIXED_PRICE // preço fechado para o kit, ignorando a soma dos itens
 }
 
+// Cupom de desconto digitado pelo cliente no checkout. Percentual aplicado
+// somente sobre o subtotal dos produtos — nunca sobre o frete.
+model Coupon {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  name      String?
+  percent   Int // 1-100
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  orders Order[]
+}
+
 model DiscountRule {
   id          String       @id @default(cuid())
   name        String
@@ -273,6 +287,12 @@ model Order {
 
   // Frete escolhido
   shippingServiceName String?
+
+  // Cupom de desconto aplicado (somente sobre o subtotal dos produtos)
+  couponId      String?
+  coupon        Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode    String? // snapshot do código, preservado mesmo se o cupom for excluído
+  discountCents Int     @default(0)
 
   // Integração com o Mercado Pago
   mpPreferenceId String?

@@ -120,8 +120,16 @@ export default async function CustomerOrderDetailPage({
           <div className="mt-4 space-y-1 border-t border-wine-900/10 pt-4 text-sm">
             <div className="flex justify-between text-ink-900/70">
               <span>Subtotal</span>
-              <span>{formatCents(order.totalCents - order.shippingCents)}</span>
+              <span>
+                {formatCents(order.totalCents - order.shippingCents + order.discountCents)}
+              </span>
             </div>
+            {order.discountCents > 0 ? (
+              <div className="flex justify-between text-wine-700">
+                <span>Cupom {order.couponCode ? `(${order.couponCode})` : ""}</span>
+                <span>-{formatCents(order.discountCents)}</span>
+              </div>
+            ) : null}
             <div className="flex justify-between text-ink-900/70">
               <span>Frete {order.shippingServiceName ? `(${order.shippingServiceName})` : ""}</span>
               <span>{formatCents(order.shippingCents)}</span>

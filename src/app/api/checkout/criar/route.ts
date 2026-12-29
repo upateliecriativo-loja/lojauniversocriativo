@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveShipping, type ShippingProduct } from "@/lib/shipping";
 import { mpPreference, centsToAmount } from "@/lib/mercadopago";
 import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
+import { findValidCoupon } from "@/lib/coupon";
 import { resend, EMAIL_FROM } from "@/lib/resend";
 import { orderReceivedEmail } from "@/lib/emails/templates";
 
@@ -29,6 +30,7 @@ type CheckoutBody = {
     state?: string;
   };
   shippingServiceId?: number;
+  couponCode?: string | null;
   items?: CheckoutItem[];
 };
 
@@ -231,13 +233,40 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Não foi possível confirmar o frete." }, { status: 502 });
   }
 
-  const totalCents = subtotalCents + shippingCents;
+  let couponId: string | null = null;
+  let couponCode: string | null = null;
+  let discountCents = 0;
+
+  if (body.couponCode) {
+    const coupon = await findValidCoupon(body.couponCode);
+    if (!coupon) {
+      return NextResponse.json({ error: "Cupom inválido ou expirado." }, { status: 400 });
+    }
+    couponId = coupon.id;
+    couponCode = coupon.code;
+    discountCents = Math.round(subtotalCents * (coupon.percent / 100));
+
+    const baseTotals = resolvedItems.map((item) => item.unitPriceCents * item.quantity);
+    const allocated = allocateProportionally(subtotalCents - discountCents, baseTotals);
+    resolvedItems.forEach((item, idx) => {
+      item.unitPriceCents = Math.round(allocated[idx] / item.quantity);
+    });
+  }
+
+  const discountedSubtotalCents = resolvedItems.reduce(
+    (sum, i) => sum + i.unitPriceCents * i.quantity,
+    0,
+  );
+  const totalCents = discountedSubtotalCents + shippingCents;
 
   const order = await prisma.order.create({
     data: {
       totalCents,
       shippingCents,
       shippingServiceName,
+      couponId,
+      couponCode,
+      discountCents,
       customerName: customer.name,
       customerEmail: customer.email,
       customerCpf: cpf,

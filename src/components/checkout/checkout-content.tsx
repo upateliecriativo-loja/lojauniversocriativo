@@ -14,6 +14,13 @@ type ShippingQuote = {
   companyName: string;
 };
 
+type AppliedCoupon = {
+  code: string;
+  name: string | null;
+  percent: number;
+  discountCents: number;
+};
+
 export function CheckoutContent() {
   const router = useRouter();
   const { items, subtotalCents, clear } = useCart();
@@ -37,8 +44,41 @@ export function CheckoutContent() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
   const selectedQuote = quotes?.find((q) => q.id === selectedQuoteId) ?? null;
-  const totalCents = subtotalCents + (selectedQuote?.priceCents ?? 0);
+  const discountCents = appliedCoupon?.discountCents ?? 0;
+  const totalCents = subtotalCents - discountCents + (selectedQuote?.priceCents ?? 0);
+
+  async function handleApplyCoupon() {
+    setCouponError(null);
+    if (!couponInput.trim()) return;
+    setApplyingCoupon(true);
+    try {
+      const res = await fetch("/api/checkout/cupom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput, subtotalCents }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Cupom inválido.");
+      setAppliedCoupon(data);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err instanceof Error ? err.message : "Erro ao aplicar cupom.");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  }
 
   async function handleCepBlur() {
     const digits = zipCode.replace(/\D/g, "");
@@ -124,6 +164,7 @@ export function CheckoutContent() {
             state,
           },
           shippingServiceId: selectedQuoteId,
+          couponCode: appliedCoupon?.code ?? null,
           items: items.map((i) => ({
             productId: i.productId,
             variantId: i.variantId,
@@ -293,10 +334,51 @@ export function CheckoutContent() {
         </div>
 
         <div className="h-fit space-y-4 rounded-2xl border border-wine-900/10 bg-white p-6">
+          <div>
+            {appliedCoupon ? (
+              <div className="flex items-center justify-between rounded-xl border border-wine-700/30 bg-wine-50 px-4 py-2.5 text-sm">
+                <span className="text-wine-800">
+                  Cupom <strong>{appliedCoupon.code}</strong> ({appliedCoupon.percent}% off)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRemoveCoupon}
+                  className="text-xs font-medium text-wine-700 hover:underline"
+                >
+                  Remover
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  placeholder="Cupom de desconto"
+                  className="input"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyCoupon}
+                  disabled={applyingCoupon}
+                  className="shrink-0 rounded-full border border-wine-700 px-4 py-2 text-sm font-medium text-wine-700 hover:bg-wine-50 disabled:opacity-50"
+                >
+                  {applyingCoupon ? "..." : "Aplicar"}
+                </button>
+              </div>
+            )}
+            {couponError ? <p className="mt-2 text-sm text-wine-700">{couponError}</p> : null}
+          </div>
+
           <div className="flex justify-between text-sm text-ink-900/70">
             <span>Subtotal</span>
             <span>{formatCents(subtotalCents)}</span>
           </div>
+          {discountCents > 0 ? (
+            <div className="flex justify-between text-sm text-wine-700">
+              <span>Desconto ({appliedCoupon?.code})</span>
+              <span>-{formatCents(discountCents)}</span>
+            </div>
+          ) : null}
           <div className="flex justify-between text-sm text-ink-900/70">
             <span>Frete</span>
             <span>{selectedQuote ? formatCents(selectedQuote.priceCents) : "—"}</span>
