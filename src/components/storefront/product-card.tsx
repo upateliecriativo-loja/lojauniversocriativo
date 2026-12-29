@@ -25,7 +25,7 @@ export function ProductCard({
   return (
     <Link
       href={`/produto/${product.slug}`}
-      className="group overflow-hidden rounded-2xl border border-wine-900/10 bg-white shadow-sm transition-shadow hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-wine-900/10 bg-white shadow-sm transition-shadow hover:shadow-lg"
     >
       <div className="relative aspect-square overflow-hidden bg-sand-100">
         {image ? (
@@ -43,12 +43,12 @@ export function ProductCard({
           className="absolute right-3 top-3"
         />
       </div>
-      <div className="p-4">
+      <div className="flex flex-1 flex-col p-4">
         <p className="font-display text-base font-semibold text-ink-900">{product.name}</p>
         <p className="mt-1 text-sm text-ink-900/60">
           a partir de <span className="font-semibold text-wine-700">{formatCents(product.basePriceCents)}</span>
         </p>
-        <span className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
+        <span className="mt-auto pt-4 flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
           Personalizar produto
           <ArrowRight className="h-4 w-4" />
         </span>

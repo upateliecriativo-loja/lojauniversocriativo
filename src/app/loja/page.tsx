@@ -5,6 +5,7 @@ import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
+import { SectionTitle } from "@/components/storefront/section-title";
 
 export const dynamic = "force-dynamic";
 
@@ -37,11 +38,11 @@ export default async function LojaPage({
       <StorefrontHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-6 py-12">
-          <h1 className="font-display text-3xl text-wine-800">
+          <SectionTitle className="text-3xl">
             {categoria
               ? categories.find((c) => c.slug === categoria)?.name
               : "Todos os produtos"}
-          </h1>
+          </SectionTitle>
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Link

@@ -7,6 +7,7 @@ import { formatCents } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { CUSTOMER_SESSION_COOKIE, verifyCustomerSessionValue } from "@/lib/customer-auth";
 import { RequestAccessForm } from "@/components/account/request-access-form";
+import { SectionTitle } from "@/components/storefront/section-title";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function CustomerOrderDetailPage({
   if (!email) {
     return (
       <div>
-        <h1 className="font-display text-3xl text-wine-800">Meus pedidos</h1>
+        <SectionTitle className="text-3xl">Meus pedidos</SectionTitle>
         <p className="mt-1 text-ink-900/60">Acesse com o e-mail usado na compra para ver este pedido.</p>
         <div className="mt-6">
           <RequestAccessForm />
@@ -71,9 +72,9 @@ export default async function CustomerOrderDetailPage({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-wine-800">
+          <SectionTitle className="text-3xl">
             Pedido #{order.id.slice(-8).toUpperCase()}
-          </h1>
+          </SectionTitle>
           <p className="mt-1 text-sm text-ink-900/60">
             Feito em{" "}
             {order.createdAt.toLocaleDateString("pt-BR", {

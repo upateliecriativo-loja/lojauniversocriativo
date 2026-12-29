@@ -5,6 +5,7 @@ import { formatCents } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { CUSTOMER_SESSION_COOKIE, verifyCustomerSessionValue } from "@/lib/customer-auth";
 import { RequestAccessForm } from "@/components/account/request-access-form";
+import { SectionTitle } from "@/components/storefront/section-title";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function PedidosPage() {
   if (!email) {
     return (
       <div>
-        <h1 className="font-display text-3xl text-wine-800">Meus pedidos</h1>
+        <SectionTitle className="text-3xl">Meus pedidos</SectionTitle>
         <p className="mt-1 text-ink-900/60">Acesse com o e-mail usado na compra para ver seus pedidos.</p>
         <div className="mt-6">
           <RequestAccessForm />
@@ -32,7 +33,7 @@ export default async function PedidosPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-wine-800">Meus pedidos</h1>
+      <SectionTitle className="text-3xl">Meus pedidos</SectionTitle>
       <p className="mt-1 text-ink-900/60">Pedidos feitos com o e-mail {email}.</p>
 
       <div className="mt-6 space-y-3">

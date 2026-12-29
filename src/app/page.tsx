@@ -6,6 +6,7 @@ import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroPolaroids } from "@/components/storefront/hero-polaroids";
+import { SectionTitle } from "@/components/storefront/section-title";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule } from "@/lib/discount";
 
@@ -48,7 +49,7 @@ export default async function HomePage() {
               </p>
               <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
                 <span className="block text-sand-50">{config?.heroTitle}</span>
-                <span className="font-script block text-5xl italic text-gold-400 sm:text-6xl">
+                <span className="font-script block whitespace-nowrap text-3xl italic text-gold-400 sm:text-4xl lg:text-[2.6rem] xl:text-5xl">
                   {config?.heroHighlight}
                 </span>
               </h1>
@@ -88,7 +89,9 @@ export default async function HomePage() {
         <section className="mx-auto max-w-6xl px-6 py-16">
           <div className="mb-8 flex items-end justify-between">
             <div>
-              <h2 className="font-display text-2xl text-wine-800">Destaques</h2>
+              <SectionTitle as="h2" className="text-2xl">
+                Destaques
+              </SectionTitle>
               <p className="mt-1 text-sm text-ink-900/60">
                 Itens especiais para tornar sua coleção ainda mais completa!
               </p>
@@ -116,9 +119,9 @@ export default async function HomePage() {
         {kits.length > 0 ? (
           <section className="bg-sand-100/60 py-16">
             <div className="mx-auto max-w-6xl px-6">
-              <h2 className="mb-8 font-display text-2xl text-wine-800">
+              <SectionTitle as="h2" className="mb-8 text-2xl">
                 Kits com desconto
-              </h2>
+              </SectionTitle>
               <div className="grid gap-6 sm:grid-cols-2">
                 {kits.map((kit) => {
                   const baseSubtotalCents = kit.items.reduce(
@@ -131,7 +134,7 @@ export default async function HomePage() {
                     <Link
                       key={kit.id}
                       href={`/kits/${kit.slug}`}
-                      className="overflow-hidden rounded-2xl border border-gold-400/40 bg-white shadow-sm transition-shadow hover:shadow-lg"
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gold-400/40 bg-white shadow-sm transition-shadow hover:shadow-lg"
                     >
                       {kit.images[0] ? (
                         <div className="aspect-video w-full overflow-hidden bg-sand-100">
@@ -139,24 +142,29 @@ export default async function HomePage() {
                           <img src={kit.images[0].url} alt={kit.name} className="h-full w-full object-cover" />
                         </div>
                       ) : null}
-                      <div className="p-6">
-                      <p className="font-display text-xl text-wine-800">{kit.name}</p>
-                      <p className="mt-2 text-sm text-ink-900/70">{kit.description}</p>
-                      <ul className="mt-4 space-y-1 text-sm text-ink-900/60">
-                        {kit.items.map((item) => (
-                          <li key={item.id}>
-                            {item.quantity}x {item.product.name}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mt-4 font-display text-lg text-wine-800">
-                        a partir de {formatCents(startingPriceCents)}
-                      </p>
-                      {kit.discountRule ? (
-                        <span className="mt-2 inline-block rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
-                          {kit.discountRule.name}
+                      <div className="flex flex-1 flex-col p-6">
+                        <p className="font-display text-xl font-semibold text-wine-800">{kit.name}</p>
+                        <p className="mt-2 text-sm text-ink-900/70">{kit.description}</p>
+                        <ul className="mt-4 space-y-1 text-sm text-ink-900/60">
+                          {kit.items.map((item) => (
+                            <li key={item.id}>
+                              {item.quantity}x {item.product.name}
+                            </li>
+                          ))}
+                        </ul>
+                        {kit.discountRule ? (
+                          <span className="mt-4 inline-block w-fit rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
+                            {kit.discountRule.name}
+                          </span>
+                        ) : null}
+                        <p className="mt-4 text-sm text-ink-900/60">
+                          a partir de{" "}
+                          <span className="font-semibold text-wine-700">{formatCents(startingPriceCents)}</span>
+                        </p>
+                        <span className="mt-auto pt-4 flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
+                          Personalizar kit
+                          <ArrowRight className="h-4 w-4" />
                         </span>
-                      ) : null}
                       </div>
                     </Link>
                   );

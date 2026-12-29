@@ -4,6 +4,7 @@ import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule } from "@/lib/discount";
+import { SectionTitle } from "@/components/storefront/section-title";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function KitsPage() {
       <StorefrontHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-6 py-12">
-          <h1 className="font-display text-3xl text-wine-800">Kits com desconto</h1>
+          <SectionTitle className="text-3xl">Kits com desconto</SectionTitle>
           <p className="mt-2 text-ink-900/60">
             Combine produtos e economize levando o kit completo.
           </p>

@@ -4,6 +4,7 @@ import { formatCents } from "@/lib/format";
 import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { RequestAccessForm } from "@/components/account/request-access-form";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
+import { SectionTitle } from "@/components/storefront/section-title";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function FavoritosPage() {
   if (!email) {
     return (
       <div>
-        <h1 className="font-display text-3xl text-wine-800">Favoritos</h1>
+        <SectionTitle className="text-3xl">Favoritos</SectionTitle>
         <p className="mt-1 text-ink-900/60">Acesse com o e-mail usado na compra para ver seus favoritos.</p>
         <div className="mt-6">
           <RequestAccessForm />
@@ -34,7 +35,7 @@ export default async function FavoritosPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-wine-800">Favoritos</h1>
+      <SectionTitle className="text-3xl">Favoritos</SectionTitle>
       <p className="mt-1 text-ink-900/60">Produtos que você salvou para ver depois.</p>
 
       <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3">
