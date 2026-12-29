@@ -4,12 +4,19 @@ import { prisma } from "@/lib/prisma";
 import { CartIcon } from "@/components/cart/cart-icon";
 
 export async function StorefrontHeader() {
-  const categories = await prisma.category.findMany({
-    orderBy: { order: "asc" },
-  });
+  const [categories, config] = await Promise.all([
+    prisma.category.findMany({ orderBy: { order: "asc" } }),
+    prisma.siteConfig.findUnique({ where: { id: 1 } }),
+  ]);
+  const promoBarText = config?.promoBarEnabled ? config.promoBarText?.trim() : "";
 
   return (
     <header className="sticky top-0 z-30 border-b border-wine-900/10 bg-sand-50/90 backdrop-blur">
+      {promoBarText ? (
+        <div className="bg-wine-700 px-4 py-2 text-center text-sm font-medium text-gold-100">
+          {promoBarText}
+        </div>
+      ) : null}
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
         <Link href="/" className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -16,6 +16,8 @@ type SiteConfigData = {
   whatsapp: string | null;
   instagram: string | null;
   footerText: string | null;
+  promoBarEnabled: boolean;
+  promoBarText: string | null;
   freeShippingByRadiusEnabled: boolean;
   freeShippingRadiusKm: number | null;
   freeShippingFirstPurchaseEnabled: boolean;
@@ -128,6 +130,31 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
         <div>
           <label className="label">Texto do rodapé</label>
           <input className="input" value={form.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
+        <div className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4"
+            checked={form.promoBarEnabled}
+            onChange={(e) => set("promoBarEnabled", e.target.checked)}
+          />
+          <div className="flex-1">
+            <h2 className="font-display text-lg text-wine-800">Barra de aviso</h2>
+            <p className="text-sm text-ink-900/60">
+              Texto exibido numa barra logo abaixo do menu, em todas as páginas da loja (ex: frete
+              grátis, cupom, promoção).
+            </p>
+            <input
+              className="input mt-3"
+              placeholder="Ex: Frete grátis para Brusque e região!"
+              value={form.promoBarText ?? ""}
+              onChange={(e) => set("promoBarText", e.target.value)}
+              disabled={!form.promoBarEnabled}
+            />
+          </div>
         </div>
       </section>
 

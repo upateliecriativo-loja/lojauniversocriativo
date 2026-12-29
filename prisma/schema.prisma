@@ -325,6 +325,10 @@ model SiteConfig {
   instagram    String?
   footerText   String?
 
+  // Barra de aviso exibida logo abaixo do header (frete, cupons, etc.)
+  promoBarEnabled Boolean @default(false)
+  promoBarText    String?
+
   // Melhor Envio — token OAuth para cálculo de frete. Usado como padrão
   // sempre que nenhuma das regras dinâmicas abaixo se aplicar ao pedido.
   melhorEnvioAccessToken  String?
