@@ -7,6 +7,7 @@ import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroPolaroids } from "@/components/storefront/hero-polaroids";
 import { SectionTitle } from "@/components/storefront/section-title";
+import { DiscountCornerBadge } from "@/components/storefront/discount-label";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule } from "@/lib/discount";
 
@@ -42,7 +43,7 @@ export default async function HomePage() {
       <StorefrontHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden bg-ink-900 text-sand-100">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-2 lg:items-center lg:py-14">
             <div className="border-l-2 border-gold-400/60 pl-6">
               <p className="font-display text-sm uppercase tracking-[0.3em] text-gold-300">
                 feito à mão, com a sua história
@@ -137,9 +138,10 @@ export default async function HomePage() {
                       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gold-400/40 bg-white shadow-sm transition-shadow hover:shadow-lg"
                     >
                       {kit.images[0] ? (
-                        <div className="aspect-video w-full overflow-hidden bg-sand-100">
+                        <div className="relative aspect-video w-full overflow-hidden bg-sand-100">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={kit.images[0].url} alt={kit.name} className="h-full w-full object-cover" />
+                          <DiscountCornerBadge rule={kit.discountRule} />
                         </div>
                       ) : null}
                       <div className="flex flex-1 flex-col p-6">
@@ -152,7 +154,7 @@ export default async function HomePage() {
                             </li>
                           ))}
                         </ul>
-                        {kit.discountRule ? (
+                        {kit.discountRule && kit.discountRule.labelStyle === "INLINE" ? (
                           <span className="mt-4 inline-block w-fit rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
                             {kit.discountRule.name}
                           </span>

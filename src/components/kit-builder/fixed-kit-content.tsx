@@ -7,6 +7,7 @@ import { useCart, type CartItem } from "@/components/cart/cart-context";
 import { ProductPersonalizer } from "@/components/product/product-personalizer";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
+import { DiscountCornerBadge, type DiscountLabelStyle } from "@/components/storefront/discount-label";
 
 type Variant = { id: string; name: string; priceCents: number; unitsCount: number };
 type Finish = { id: string; name: string; isDefault: boolean; extraCostCents: number };
@@ -41,7 +42,16 @@ export function FixedKitContent({
   kitDescription: string | null;
   kitImages: string[];
   items: KitItem[];
-  discountRule: { type: "PERCENTAGE" | "FIXED_AMOUNT" | "FIXED_PRICE"; value: number; name: string } | null;
+  discountRule:
+    | {
+        type: "PERCENTAGE" | "FIXED_AMOUNT" | "FIXED_PRICE";
+        value: number;
+        name: string;
+        labelStyle: DiscountLabelStyle;
+        labelBgColor: string;
+        labelTextColor: string;
+      }
+    | null;
 }) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -114,10 +124,11 @@ export function FixedKitContent({
     <div className="mx-auto max-w-3xl px-6 py-12">
       {kitImages.length > 0 ? (
         <div className="mb-8 grid gap-3 sm:grid-cols-3">
-          {kitImages.map((url) => (
-            <div key={url} className="aspect-square overflow-hidden rounded-2xl bg-sand-100">
+          {kitImages.map((url, index) => (
+            <div key={url} className="relative aspect-square overflow-hidden rounded-2xl bg-sand-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={kitName} className="h-full w-full object-cover" />
+              {index === 0 ? <DiscountCornerBadge rule={discountRule} /> : null}
             </div>
           ))}
         </div>

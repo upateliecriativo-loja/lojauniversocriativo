@@ -5,6 +5,7 @@ import { StorefrontFooter } from "@/components/storefront/footer";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule } from "@/lib/discount";
 import { SectionTitle } from "@/components/storefront/section-title";
+import { DiscountCornerBadge } from "@/components/storefront/discount-label";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +44,10 @@ export default async function KitsPage() {
                   className="overflow-hidden rounded-2xl border border-gold-400/40 bg-white shadow-sm transition-shadow hover:shadow-lg"
                 >
                   {kit.images[0] ? (
-                    <div className="aspect-video w-full overflow-hidden bg-sand-100">
+                    <div className="relative aspect-video w-full overflow-hidden bg-sand-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={kit.images[0].url} alt={kit.name} className="h-full w-full object-cover" />
+                      <DiscountCornerBadge rule={kit.discountRule} />
                     </div>
                   ) : null}
                   <div className="p-6">
@@ -59,7 +61,7 @@ export default async function KitsPage() {
                   <p className="mt-4 font-display text-lg text-wine-800">
                     a partir de {formatCents(startingPriceCents)}
                   </p>
-                  {kit.discountRule ? (
+                  {kit.discountRule && kit.discountRule.labelStyle === "INLINE" ? (
                     <span className="mt-2 inline-block rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
                       {kit.discountRule.name}
                     </span>

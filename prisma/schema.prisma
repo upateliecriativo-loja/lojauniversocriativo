@@ -177,6 +177,16 @@ enum DiscountType {
   FIXED_PRICE // preço fechado para o kit, ignorando a soma dos itens
 }
 
+// Como a etiqueta de desconto é exibida na vitrine: como texto dentro do
+// card (comportamento atual) ou como uma etiqueta no canto da imagem.
+enum DiscountLabelStyle {
+  INLINE
+  CIRCLE
+  RIBBON
+  PILL
+  STAR
+}
+
 // Cupom de desconto digitado pelo cliente no checkout. Percentual aplicado
 // somente sobre o subtotal dos produtos — nunca sobre o frete.
 model Coupon {
@@ -204,6 +214,11 @@ model DiscountRule {
   // Regra usada na página "Monte seu kit" (cliente escolhe produtos livremente).
   // Apenas uma regra pode estar marcada como tal por vez.
   isKitBuilderRule Boolean @default(false)
+
+  // Etiqueta de desconto exibida na vitrine (cards e página de detalhe)
+  labelStyle     DiscountLabelStyle @default(INLINE)
+  labelBgColor   String             @default("#5b0e18")
+  labelTextColor String             @default("#faeec9")
 
   products Product[]
   kits     Kit[]

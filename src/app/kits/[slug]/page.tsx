@@ -79,7 +79,16 @@ export default async function KitDetailPage({
           kitImages={kit.images.map((i) => i.url)}
           items={items}
           discountRule={
-            kit.discountRule ? { type: kit.discountRule.type, value: kit.discountRule.value, name: kit.discountRule.name } : null
+            kit.discountRule
+              ? {
+                  type: kit.discountRule.type,
+                  value: kit.discountRule.value,
+                  name: kit.discountRule.name,
+                  labelStyle: kit.discountRule.labelStyle,
+                  labelBgColor: kit.discountRule.labelBgColor,
+                  labelTextColor: kit.discountRule.labelTextColor,
+                }
+              : null
           }
         />
       </main>

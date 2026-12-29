@@ -21,6 +21,9 @@ export async function POST(request: Request) {
       value: Number(body.value),
       minQuantity: Number(body.minQuantity ?? 2),
       active: body.active ?? true,
+      labelStyle: body.labelStyle ?? "INLINE",
+      labelBgColor: body.labelBgColor || "#5b0e18",
+      labelTextColor: body.labelTextColor || "#faeec9",
     },
   });
 
