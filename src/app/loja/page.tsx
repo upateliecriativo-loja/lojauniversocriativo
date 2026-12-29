@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { prisma } from "@/lib/prisma";
+import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -13,8 +14,9 @@ export default async function LojaPage({
   searchParams: Promise<{ categoria?: string }>;
 }) {
   const { categoria } = await searchParams;
+  const email = await getCurrentCustomerEmail();
 
-  const [categories, products] = await Promise.all([
+  const [categories, products, favorites] = await Promise.all([
     prisma.category.findMany({ orderBy: { order: "asc" } }),
     prisma.product.findMany({
       where: {
@@ -24,7 +26,11 @@ export default async function LojaPage({
       include: { images: { orderBy: { order: "asc" }, take: 1 } },
       orderBy: { order: "asc" },
     }),
+    email
+      ? prisma.favorite.findMany({ where: { email }, select: { productId: true } })
+      : Promise.resolve([]),
   ]);
+  const favoritedIds = new Set(favorites.map((f) => f.productId));
 
   return (
     <>
@@ -67,7 +73,12 @@ export default async function LojaPage({
 
           <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                isFavorited={favoritedIds.has(product.id)}
+                loggedIn={Boolean(email)}
+              />
             ))}
           </div>
 

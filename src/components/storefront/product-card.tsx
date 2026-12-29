@@ -1,14 +1,24 @@
 import Link from "next/link";
 import { formatCents } from "@/lib/format";
+import { FavoriteButton } from "@/components/storefront/favorite-button";
 
 type ProductCardData = {
+  id: string;
   slug: string;
   name: string;
   basePriceCents: number;
   images: { url: string; alt: string | null }[];
 };
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({
+  product,
+  isFavorited = false,
+  loggedIn = false,
+}: {
+  product: ProductCardData;
+  isFavorited?: boolean;
+  loggedIn?: boolean;
+}) {
   const image = product.images[0];
 
   return (
@@ -16,7 +26,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       href={`/produto/${product.slug}`}
       className="group overflow-hidden rounded-2xl border border-wine-900/10 bg-white shadow-sm transition-shadow hover:shadow-lg"
     >
-      <div className="aspect-square overflow-hidden bg-sand-100">
+      <div className="relative aspect-square overflow-hidden bg-sand-100">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -25,6 +35,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : null}
+        <FavoriteButton
+          productId={product.id}
+          initialFavorited={isFavorited}
+          loggedIn={loggedIn}
+          className="absolute right-3 top-3"
+        />
       </div>
       <div className="p-4">
         <p className="font-display text-base text-ink-900">{product.name}</p>

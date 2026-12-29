@@ -110,6 +110,20 @@ model Product {
   discountRule   DiscountRule?    @relation(fields: [discountRuleId], references: [id])
   discountRuleId String?
   finishes       Finish[]         @relation("ProductFinishes")
+  favorites      Favorite[]
+}
+
+// Produtos favoritados pelo cliente. Como a área "Minha conta" usa login por
+// link mágico (sem tabela de usuário por trás, ver customer-auth.ts), o
+// favorito é amarrado ao e-mail da sessão, não a um User.id.
+model Favorite {
+  id        String   @id @default(cuid())
+  email     String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([email, productId])
 }
 
 // Tipos de acabamento (ex: fosco, brilho, com moldura) que um produto pode oferecer.

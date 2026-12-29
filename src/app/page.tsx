@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -9,7 +10,9 @@ import { applyDiscountRule } from "@/lib/discount";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [config, featuredProducts, kits] = await Promise.all([
+  const email = await getCurrentCustomerEmail();
+
+  const [config, featuredProducts, kits, favorites] = await Promise.all([
     prisma.siteConfig.findUnique({ where: { id: 1 } }),
     prisma.product.findMany({
       where: { active: true, featured: true },
@@ -25,7 +28,11 @@ export default async function HomePage() {
       },
       take: 2,
     }),
+    email
+      ? prisma.favorite.findMany({ where: { email }, select: { productId: true } })
+      : Promise.resolve([]),
   ]);
+  const favoritedIds = new Set(favorites.map((f) => f.productId));
 
   return (
     <>
@@ -69,7 +76,12 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                isFavorited={favoritedIds.has(product.id)}
+                loggedIn={Boolean(email)}
+              />
             ))}
           </div>
         </section>

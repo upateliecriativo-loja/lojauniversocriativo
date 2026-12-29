@@ -1,8 +1,87 @@
-export default function FavoritosPage() {
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { formatCents } from "@/lib/format";
+import { getCurrentCustomerEmail } from "@/lib/customer-auth";
+import { RequestAccessForm } from "@/components/account/request-access-form";
+import { FavoriteButton } from "@/components/storefront/favorite-button";
+
+export const dynamic = "force-dynamic";
+
+export default async function FavoritosPage() {
+  const email = await getCurrentCustomerEmail();
+
+  if (!email) {
+    return (
+      <div>
+        <h1 className="font-display text-3xl text-wine-800">Favoritos</h1>
+        <p className="mt-1 text-ink-900/60">Acesse com o e-mail usado na compra para ver seus favoritos.</p>
+        <div className="mt-6">
+          <RequestAccessForm />
+        </div>
+      </div>
+    );
+  }
+
+  const favorites = await prisma.favorite.findMany({
+    where: { email },
+    orderBy: { createdAt: "desc" },
+    include: {
+      product: {
+        include: { images: { orderBy: { order: "asc" }, take: 1 } },
+      },
+    },
+  });
+
   return (
     <div>
       <h1 className="font-display text-3xl text-wine-800">Favoritos</h1>
-      <p className="mt-2 text-ink-900/60">Em breve.</p>
+      <p className="mt-1 text-ink-900/60">Produtos que você salvou para ver depois.</p>
+
+      <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3">
+        {favorites.map((favorite) => {
+          const product = favorite.product;
+          const image = product.images[0];
+          return (
+            <Link
+              key={favorite.id}
+              href={`/produto/${product.slug}`}
+              className="group overflow-hidden rounded-2xl border border-wine-900/10 bg-white shadow-sm transition-shadow hover:shadow-lg"
+            >
+              <div className="relative aspect-square overflow-hidden bg-sand-100">
+                {image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={image.url}
+                    alt={image.alt ?? product.name}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : null}
+                <FavoriteButton
+                  productId={product.id}
+                  initialFavorited
+                  loggedIn
+                  className="absolute right-3 top-3"
+                />
+              </div>
+              <div className="p-4">
+                <p className="font-display text-base text-ink-900">{product.name}</p>
+                <p className="mt-1 text-sm text-wine-700">
+                  a partir de {formatCents(product.basePriceCents)}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {favorites.length === 0 ? (
+        <p className="mt-10 rounded-2xl border border-wine-900/10 bg-white p-6 text-center text-ink-900/50">
+          Você ainda não favoritou nenhum produto.{" "}
+          <Link href="/loja" className="text-wine-700 hover:underline">
+            Ver produtos →
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

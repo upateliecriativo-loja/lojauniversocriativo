@@ -3,6 +3,8 @@
 // HMAC + validade embutida, sem precisar de tabela no banco — mesmo esquema
 // usado em admin-auth.ts.
 
+import { cookies } from "next/headers";
+
 export const CUSTOMER_SESSION_COOKIE = "up_customer_session";
 const MAGIC_LINK_TTL_MS = 15 * 60 * 1000; // 15 minutos
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
@@ -65,3 +67,10 @@ export function verifyCustomerSessionValue(value: string | undefined): Promise<s
 }
 
 export const CUSTOMER_SESSION_MAX_AGE_SECONDS = SESSION_TTL_MS / 1000;
+
+// Usado em server components/pages: lê o cookie de sessão da requisição atual
+// e devolve o e-mail do cliente logado, ou null se não houver sessão válida.
+export async function getCurrentCustomerEmail(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return verifyCustomerSessionValue(cookieStore.get(CUSTOMER_SESSION_COOKIE)?.value);
+}

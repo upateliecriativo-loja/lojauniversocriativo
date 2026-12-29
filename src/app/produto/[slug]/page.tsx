@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductPersonalizer } from "@/components/product/product-personalizer";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { FavoriteButton } from "@/components/storefront/favorite-button";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +15,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const email = await getCurrentCustomerEmail();
 
   const product = await prisma.product.findUnique({
     where: { slug },
@@ -24,6 +27,10 @@ export default async function ProductPage({
   });
 
   if (!product || !product.active) notFound();
+
+  const isFavorited = email
+    ? Boolean(await prisma.favorite.findUnique({ where: { email_productId: { email, productId: product.id } } }))
+    : false;
 
   const showcaseImages = product.images.filter((i) => !i.isReadyModel);
   const mainImage = showcaseImages[0] ?? product.images[0];
@@ -40,7 +47,15 @@ export default async function ProductPage({
           />
 
           <div>
-            <h1 className="font-display text-3xl text-wine-800">{product.name}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="font-display text-3xl text-wine-800">{product.name}</h1>
+              <FavoriteButton
+                productId={product.id}
+                initialFavorited={isFavorited}
+                loggedIn={Boolean(email)}
+                className="shrink-0 border border-wine-900/10"
+              />
+            </div>
             <p className="mt-3 text-ink-900/70">{product.description}</p>
 
             <div className="mt-8">
