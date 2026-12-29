@@ -73,6 +73,8 @@ export function CheckoutContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cep: digits,
+          cpf: cpf.replace(/\D/g, ""),
+          subtotalCents,
           items: items.map((i) => ({
             productId: i.productId,
             variantId: i.variantId,
@@ -277,7 +279,8 @@ export function CheckoutContent() {
                         onChange={() => setSelectedQuoteId(q.id)}
                       />
                       <span>
-                        {q.companyName} - {q.name}
+                        {q.companyName ? `${q.companyName} - ` : ""}
+                        {q.name}
                         {q.deliveryTimeDays ? ` (${q.deliveryTimeDays} dias úteis)` : ""}
                       </span>
                     </span>

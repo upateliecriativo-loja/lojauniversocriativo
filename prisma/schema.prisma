@@ -311,15 +311,22 @@ model SiteConfig {
   instagram    String?
   footerText   String?
 
-  // Melhor Envio — token OAuth para cálculo de frete (não usado enquanto o
-  // frete dinâmico abaixo estiver ativo; mantido para uso futuro)
+  // Melhor Envio — token OAuth para cálculo de frete. Usado como padrão
+  // sempre que nenhuma das regras dinâmicas abaixo se aplicar ao pedido.
   melhorEnvioAccessToken  String?
   melhorEnvioRefreshToken String?
   melhorEnvioExpiresAt    DateTime?
 
-  // Frete dinâmico: grátis num raio (km) a partir do CEP de origem
-  // (SHIPPING_ORIGIN_CEP), e valor fixo para fora do raio (ou quando o raio
-  // não está configurado).
-  freeShippingRadiusKm Float?
-  defaultShippingCents Int    @default(1500)
+  // Regras de frete grátis (qualquer uma vale; checadas antes da zona fixa)
+  freeShippingByRadiusEnabled       Boolean @default(false)
+  freeShippingRadiusKm              Float?
+  freeShippingFirstPurchaseEnabled  Boolean @default(false)
+  freeShippingByMinValueEnabled     Boolean @default(false)
+  freeShippingMinValueCents         Int?
+
+  // Zona de frete com valor fixo dentro de um raio, usada quando nenhuma
+  // regra de frete grátis acima se aplica
+  fixedShippingByRadiusEnabled Boolean @default(false)
+  fixedShippingRadiusKm        Float?
+  fixedShippingPriceCents      Int?
 }

@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { calculateShipping, type ShippingProduct, type ShippingQuote } from "@/lib/melhor-envio";
+
+export type { ShippingProduct, ShippingQuote };
 
 const NOMINATIM_USER_AGENT = "UniversoParticularLoja/1.0";
 
@@ -47,69 +50,114 @@ function haversineKm(a: LatLon, b: LatLon): number {
 }
 
 export const FREE_SHIPPING_QUOTE_ID = 1;
-export const DEFAULT_SHIPPING_QUOTE_ID = 2;
+export const FIXED_ZONE_SHIPPING_QUOTE_ID = 2;
 
-export type DynamicShippingQuote = {
-  id: number;
-  name: string;
-  priceCents: number;
-  deliveryTimeDays: null;
-  companyName: string;
-  distanceKm: number | null;
+function freeQuote(): ShippingQuote {
+  return {
+    id: FREE_SHIPPING_QUOTE_ID,
+    name: "Frete grátis",
+    priceCents: 0,
+    deliveryTimeDays: null,
+    companyName: "",
+  };
+}
+
+function fixedQuote(priceCents: number): ShippingQuote {
+  return {
+    id: FIXED_ZONE_SHIPPING_QUOTE_ID,
+    name: "Frete fixo",
+    priceCents,
+    deliveryTimeDays: null,
+    companyName: "",
+  };
+}
+
+// Pedidos pagos (ou além do pagamento) contam como "já comprou antes"; um
+// pedido cancelado ou ainda aguardando pagamento não bloqueia o benefício de
+// primeira compra.
+const PURCHASED_STATUSES = ["PAGO", "EM_PRODUCAO", "ENVIADO", "ENTREGUE"] as const;
+
+async function hasPriorPurchase(cpf: string): Promise<boolean> {
+  const count = await prisma.order.count({
+    where: { customerCpf: cpf, status: { in: [...PURCHASED_STATUSES] } },
+  });
+  return count > 0;
+}
+
+export type ResolveShippingInput = {
+  cep: string;
+  cpf: string;
+  subtotalCents: number;
+  products: ShippingProduct[];
 };
 
 /**
- * Calcula o frete por CEP de destino: grátis dentro do raio configurado em
- * Admin > Configurações (medido por geocodificação cidade/estado via ViaCEP +
- * Nominatim), ou o valor fixo padrão fora dele. Chamada tanto na cotação
- * exibida ao cliente quanto na criação do pedido, para o preço nunca depender
- * do que o cliente enviar.
+ * Resolve o frete de um pedido seguindo, em ordem:
+ * 1. Qualquer regra de frete grátis ativa (valor mínimo, primeira compra, raio)
+ * 2. A zona de valor fixo por raio, se configurada
+ * 3. Melhor Envio normal, como padrão
+ *
+ * Chamada tanto na cotação exibida ao cliente quanto na criação do pedido,
+ * para o preço final nunca depender do que o cliente enviar.
  */
-export async function getDynamicShippingQuote(destinationCep: string): Promise<DynamicShippingQuote> {
+export async function resolveShipping({
+  cep,
+  cpf,
+  subtotalCents,
+  products,
+}: ResolveShippingInput): Promise<ShippingQuote[]> {
   const config = await prisma.siteConfig.findUnique({ where: { id: 1 } });
-  const defaultShippingCents = config?.defaultShippingCents ?? 1500;
-  const radiusKm = config?.freeShippingRadiusKm ?? null;
 
-  if (radiusKm != null) {
+  if (
+    config?.freeShippingByMinValueEnabled &&
+    config.freeShippingMinValueCents != null &&
+    subtotalCents >= config.freeShippingMinValueCents
+  ) {
+    return [freeQuote()];
+  }
+
+  if (config?.freeShippingFirstPurchaseEnabled && cpf) {
+    const alreadyBought = await hasPriorPurchase(cpf);
+    if (!alreadyBought) {
+      return [freeQuote()];
+    }
+  }
+
+  const radiusNeeded =
+    (config?.freeShippingByRadiusEnabled && config.freeShippingRadiusKm != null) ||
+    (config?.fixedShippingByRadiusEnabled &&
+      config.fixedShippingRadiusKm != null &&
+      config.fixedShippingPriceCents != null);
+
+  if (radiusNeeded) {
     const originCep = (process.env.SHIPPING_ORIGIN_CEP ?? "").replace(/\D/g, "");
     try {
-      const [origin, destination] = await Promise.all([
-        geocodeCep(originCep),
-        geocodeCep(destinationCep),
-      ]);
+      const [origin, destination] = await Promise.all([geocodeCep(originCep), geocodeCep(cep)]);
 
       if (origin && destination) {
         const distanceKm = haversineKm(origin, destination);
-        if (distanceKm <= radiusKm) {
-          return {
-            id: FREE_SHIPPING_QUOTE_ID,
-            name: "Frete grátis",
-            priceCents: 0,
-            deliveryTimeDays: null,
-            companyName: "Entrega padrão",
-            distanceKm,
-          };
+
+        if (
+          config?.freeShippingByRadiusEnabled &&
+          config.freeShippingRadiusKm != null &&
+          distanceKm <= config.freeShippingRadiusKm
+        ) {
+          return [freeQuote()];
         }
-        return {
-          id: DEFAULT_SHIPPING_QUOTE_ID,
-          name: "Frete padrão",
-          priceCents: defaultShippingCents,
-          deliveryTimeDays: null,
-          companyName: "Entrega padrão",
-          distanceKm,
-        };
+
+        if (
+          config?.fixedShippingByRadiusEnabled &&
+          config.fixedShippingRadiusKm != null &&
+          config.fixedShippingPriceCents != null &&
+          distanceKm <= config.fixedShippingRadiusKm
+        ) {
+          return [fixedQuote(config.fixedShippingPriceCents)];
+        }
       }
     } catch (err) {
       console.error("Falha ao geocodificar endereço para cálculo de frete:", err);
     }
   }
 
-  return {
-    id: DEFAULT_SHIPPING_QUOTE_ID,
-    name: "Frete padrão",
-    priceCents: defaultShippingCents,
-    deliveryTimeDays: null,
-    companyName: "Entrega padrão",
-    distanceKm: null,
-  };
+  return calculateShipping({ toPostalCode: cep, products });
 }
