@@ -13,8 +13,8 @@ export async function StorefrontHeader() {
   const showPromoBar = config?.promoBarEnabled && promoBarItems.length > 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-wine-900/10 bg-sand-50/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+    <header className="sticky top-0 z-30 bg-sand-50/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 border-b border-wine-900/10 px-6 py-4">
         <Link href="/" className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -68,18 +68,19 @@ export async function StorefrontHeader() {
       </div>
       {showPromoBar ? (
         <div className="overflow-x-auto bg-wine-700">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-3 px-6 py-4 text-sm font-medium text-gold-100 sm:justify-between">
-            {promoBarItems.map((item, index) => {
+          <div
+            className="mx-auto grid max-w-6xl items-center gap-x-6 gap-y-3 px-6 py-5 text-sm text-white"
+            style={{ gridTemplateColumns: `repeat(${promoBarItems.length}, minmax(max-content, 1fr))` }}
+          >
+            {promoBarItems.map((item) => {
               const Icon = getPromoIcon(item.icon);
               return (
-                <div key={item.id} className="flex shrink-0 items-center gap-4">
-                  {index > 0 ? (
-                    <span className="hidden h-7 w-px bg-gold-100/20 sm:block" aria-hidden="true" />
-                  ) : null}
-                  <span className="flex items-center gap-2.5 whitespace-nowrap">
-                    <Icon className="h-5 w-5 shrink-0 text-gold-100" strokeWidth={1.75} />
-                    {item.text}
-                  </span>
+                <div
+                  key={item.id}
+                  className="flex items-center justify-center gap-3 whitespace-nowrap border-gold-100/20 px-4 first:border-l-0 sm:border-l"
+                >
+                  <Icon className="h-7 w-7 shrink-0 text-gold-200" strokeWidth={1.75} />
+                  {item.text}
                 </div>
               );
             })}
