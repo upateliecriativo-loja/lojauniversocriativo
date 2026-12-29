@@ -49,9 +49,9 @@ export function ProductCard({
           a partir de <span className="font-semibold text-wine-700">{formatCents(product.basePriceCents)}</span>
         </p>
         <div className="mt-auto pt-4">
-          <span className="flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
+          <span className="flex items-center justify-center gap-1 whitespace-nowrap rounded-full bg-wine-700 px-3 py-2 text-xs font-medium text-gold-100 transition-colors group-hover:bg-wine-800 sm:gap-1.5 sm:px-4 sm:text-sm">
             Personalizar produto
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
           </span>
         </div>
       </div>

@@ -162,9 +162,9 @@ export default async function HomePage() {
                           <span className="font-semibold text-wine-700">{formatCents(startingPriceCents)}</span>
                         </p>
                         <div className="mt-auto pt-4">
-                          <span className="flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
+                          <span className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
                             Personalizar kit
-                            <ArrowRight className="h-4 w-4" />
+                            <ArrowRight className="h-4 w-4 shrink-0" />
                           </span>
                         </div>
                       </div>

@@ -11,7 +11,7 @@ export function SectionTitle({
 }) {
   return (
     <Tag className={cn("flex items-center gap-3 font-display font-bold text-wine-800", className)}>
-      <span className="h-6 w-1 shrink-0 rounded-full bg-wine-700" aria-hidden="true" />
+      <span className="h-6 w-1 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
       {children}
     </Tag>
   );

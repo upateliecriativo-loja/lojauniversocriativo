@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -67,19 +68,19 @@ export async function StorefrontHeader() {
         </div>
       </div>
       {showPromoBar ? (
-        <div className="overflow-x-auto bg-wine-700">
+        <div className="bg-wine-700">
           <div
-            className="mx-auto grid max-w-6xl items-center gap-x-6 gap-y-3 px-6 py-5 text-sm text-white"
-            style={{ gridTemplateColumns: `repeat(${promoBarItems.length}, minmax(max-content, 1fr))` }}
+            className="mx-auto grid max-w-6xl grid-cols-2 items-center gap-x-4 gap-y-4 px-6 py-4 text-sm text-white sm:grid-cols-[repeat(var(--promo-cols),minmax(max-content,1fr))] sm:py-5"
+            style={{ "--promo-cols": promoBarItems.length } as CSSProperties}
           >
             {promoBarItems.map((item) => {
               const Icon = getPromoIcon(item.icon);
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-center gap-3 whitespace-nowrap border-gold-100/20 px-4 first:border-l-0 sm:border-l"
+                  className="flex items-center justify-center gap-2.5 border-gold-100/20 px-2 text-center first:border-l-0 sm:border-l sm:px-4 sm:text-left sm:whitespace-nowrap"
                 >
-                  <Icon className="h-7 w-7 shrink-0 text-gold-200" strokeWidth={1.75} />
+                  <Icon className="h-6 w-6 shrink-0 text-gold-200 sm:h-7 sm:w-7" strokeWidth={1.75} />
                   {item.text}
                 </div>
               );
