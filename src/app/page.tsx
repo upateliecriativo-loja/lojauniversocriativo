@@ -73,7 +73,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="hidden lg:block">
+            <div className="hidden lg:flex lg:justify-end">
               <HeroPolaroids
                 image1={config?.heroImage1Url}
                 image2={config?.heroImage2Url}

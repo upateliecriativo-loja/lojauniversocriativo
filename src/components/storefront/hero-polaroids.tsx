@@ -32,11 +32,19 @@ export function HeroPolaroids({
   image3?: string | null;
 }) {
   return (
-    <div className="relative mx-auto h-[320px] w-full max-w-sm sm:h-[380px] sm:max-w-md">
-      <Heart
-        className="absolute -left-2 top-2 h-8 w-8 -rotate-6 text-gold-400/80 sm:-left-6 sm:top-4 sm:h-10 sm:w-10"
-        strokeWidth={1.5}
-      />
+    <div className="relative h-[320px] w-full max-w-sm sm:h-[380px] sm:max-w-md">
+      <div className="pointer-events-none absolute -right-10 top-2 h-80 w-80 rounded-full bg-wine-400/60 blur-3xl" />
+      <div className="pointer-events-none absolute -left-6 bottom-0 h-64 w-64 rounded-full bg-gold-500/40 blur-3xl" />
+
+      <div className="absolute -left-5 top-8 sm:-left-9 sm:top-10">
+        <span className="absolute -left-3 top-2.5 h-5 w-0.5 -rotate-[20deg] rounded-full bg-gold-400/70 sm:-left-4 sm:h-6" />
+        <span className="absolute -left-5 top-5 h-4 w-0.5 -rotate-[20deg] rounded-full bg-gold-400/45 sm:-left-6 sm:h-5" />
+        <Heart
+          className="h-8 w-8 -rotate-6 text-gold-400/80 sm:h-10 sm:w-10"
+          strokeWidth={1.5}
+        />
+      </div>
+
       <Polaroid
         url={image1}
         gradient="bg-gradient-to-br from-gold-200 via-gold-400 to-wine-500"
