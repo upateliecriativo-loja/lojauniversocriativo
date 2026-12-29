@@ -87,9 +87,18 @@ export default async function HomePage() {
 
         <section className="mx-auto max-w-6xl px-6 py-16">
           <div className="mb-8 flex items-end justify-between">
-            <h2 className="font-display text-2xl text-wine-800">Destaques</h2>
-            <Link href="/loja" className="text-sm text-wine-700 hover:underline">
-              ver todos →
+            <div>
+              <h2 className="font-display text-2xl text-wine-800">Destaques</h2>
+              <p className="mt-1 text-sm text-ink-900/60">
+                Itens especiais para tornar sua coleção ainda mais completa!
+              </p>
+            </div>
+            <Link
+              href="/loja"
+              className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-wine-700 hover:underline"
+            >
+              ver todos
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">

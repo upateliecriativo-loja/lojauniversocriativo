@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { formatCents } from "@/lib/format";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 
@@ -43,10 +44,14 @@ export function ProductCard({
         />
       </div>
       <div className="p-4">
-        <p className="font-display text-base text-ink-900">{product.name}</p>
-        <p className="mt-1 text-sm text-wine-700">
-          a partir de {formatCents(product.basePriceCents)}
+        <p className="font-display text-base font-semibold text-ink-900">{product.name}</p>
+        <p className="mt-1 text-sm text-ink-900/60">
+          a partir de <span className="font-semibold text-wine-700">{formatCents(product.basePriceCents)}</span>
         </p>
+        <span className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-wine-700 px-4 py-2 text-sm font-medium text-gold-100 transition-colors group-hover:bg-wine-800">
+          Personalizar produto
+          <ArrowRight className="h-4 w-4" />
+        </span>
       </div>
     </Link>
   );
