@@ -25,7 +25,10 @@ export function CartIcon() {
       className="relative rounded-full p-2 text-ink-900/70 hover:bg-wine-900/5 hover:text-wine-700"
       aria-label="Carrinho"
     >
-      <ShoppingBag className={bump ? "h-5 w-5 animate-cart-bump" : "h-5 w-5"} />
+      <ShoppingBag
+        className={bump ? "h-5 w-5 animate-cart-bump" : "h-5 w-5"}
+        strokeWidth={2.5}
+      />
       {totalItems > 0 ? (
         <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-wine-700 px-1 text-[10px] font-semibold leading-none text-gold-100">
           {totalItems}
