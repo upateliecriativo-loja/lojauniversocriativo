@@ -35,13 +35,6 @@ export function HeroPolaroids({
       <div className="pointer-events-none absolute -right-10 top-2 h-80 w-80 rounded-full bg-wine-400/60 blur-3xl" />
       <div className="pointer-events-none absolute -left-6 bottom-0 h-64 w-64 rounded-full bg-gold-500/40 blur-3xl" />
 
-      <div className="absolute left-2 top-7 sm:left-6 sm:top-9">
-        <span className="absolute -left-3 top-3 h-5 w-0.5 -rotate-[20deg] rounded-full bg-gold-400/70 sm:-left-4 sm:top-4 sm:h-6" />
-        <span className="absolute -left-5 top-5 h-4 w-0.5 -rotate-[20deg] rounded-full bg-gold-400/45 sm:-left-6 sm:top-6 sm:h-5" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero-heart.png" alt="" className="h-9 w-9 -rotate-6 sm:h-11 sm:w-11" />
-      </div>
-
       <Polaroid
         url={image1}
         gradient="bg-gradient-to-br from-gold-200 via-gold-400 to-wine-500"
@@ -57,6 +50,13 @@ export function HeroPolaroids({
         gradient="bg-gradient-to-br from-wine-300 via-gold-300 to-sand-200"
         className="left-1/2 top-10 w-40 -translate-x-1/2 rotate-2 sm:top-12 sm:w-52"
       />
+
+      <div className="absolute left-2 top-7 z-20 sm:left-6 sm:top-9">
+        <span className="absolute -left-3 top-3 h-5 w-0.5 -rotate-[32deg] rounded-full bg-gold-400/70 sm:-left-4 sm:top-4 sm:h-6" />
+        <span className="absolute -left-5 top-5 h-4 w-0.5 -rotate-[32deg] rounded-full bg-gold-400/45 sm:-left-6 sm:top-6 sm:h-5" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero-heart.png" alt="" className="h-9 w-9 -rotate-12 sm:h-11 sm:w-11" />
+      </div>
     </div>
   );
 }
