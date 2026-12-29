@@ -132,3 +132,16 @@ body {
 .animate-cart-bump {
   animation: cart-bump 0.5s ease-in-out;
 }
+
+@keyframes promo-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-promo-marquee {
+  animation: promo-marquee 16s linear infinite;
+}

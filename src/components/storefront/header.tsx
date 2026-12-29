@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -68,19 +67,38 @@ export async function StorefrontHeader() {
         </div>
       </div>
       {showPromoBar ? (
-        <div className="bg-wine-700">
+        <div className="overflow-hidden bg-wine-700">
+          {/* Mobile: faixa com rolagem automática contínua (sem interação do usuário) */}
+          <div className="py-4 sm:hidden">
+            <div className="flex w-max animate-promo-marquee gap-x-10">
+              {[...promoBarItems, ...promoBarItems].map((item, index) => {
+                const Icon = getPromoIcon(item.icon);
+                return (
+                  <div
+                    key={`${item.id}-${index}`}
+                    className="flex shrink-0 items-center gap-2.5 whitespace-nowrap px-2 text-sm text-white"
+                  >
+                    <Icon className="h-6 w-6 shrink-0 text-gold-200" strokeWidth={1.75} />
+                    {item.text}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Desktop: grade de colunas iguais, cabe tudo sem precisar rolar */}
           <div
-            className="mx-auto grid max-w-6xl grid-cols-2 items-center gap-x-4 gap-y-4 px-6 py-4 text-sm text-white sm:grid-cols-[repeat(var(--promo-cols),minmax(max-content,1fr))] sm:py-5"
-            style={{ "--promo-cols": promoBarItems.length } as CSSProperties}
+            className="mx-auto hidden max-w-6xl items-center gap-x-6 px-6 py-5 text-sm text-white sm:grid"
+            style={{ gridTemplateColumns: `repeat(${promoBarItems.length}, minmax(max-content, 1fr))` }}
           >
             {promoBarItems.map((item) => {
               const Icon = getPromoIcon(item.icon);
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-center gap-2.5 border-gold-100/20 px-2 text-center first:border-l-0 sm:border-l sm:px-4 sm:text-left sm:whitespace-nowrap"
+                  className="flex items-center justify-center gap-2.5 whitespace-nowrap border-gold-100/20 px-4 first:border-l-0 sm:border-l"
                 >
-                  <Icon className="h-6 w-6 shrink-0 text-gold-200 sm:h-7 sm:w-7" strokeWidth={1.75} />
+                  <Icon className="h-7 w-7 shrink-0 text-gold-200" strokeWidth={1.75} />
                   {item.text}
                 </div>
               );
