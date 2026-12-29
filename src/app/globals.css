@@ -47,6 +47,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-manrope);
   --font-display: var(--font-manrope);
+  --font-script: var(--font-playfair);
 
   --color-wine-50: var(--color-wine-50);
   --color-wine-100: var(--color-wine-100);

@@ -2,19 +2,36 @@ import Link from "next/link";
 import { User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { CartIcon } from "@/components/cart/cart-icon";
+import { getPromoIcon } from "@/lib/promo-icons";
 
 export async function StorefrontHeader() {
-  const [categories, config] = await Promise.all([
+  const [categories, config, promoBarItems] = await Promise.all([
     prisma.category.findMany({ orderBy: { order: "asc" } }),
     prisma.siteConfig.findUnique({ where: { id: 1 } }),
+    prisma.promoBarItem.findMany({ orderBy: { order: "asc" } }),
   ]);
-  const promoBarText = config?.promoBarEnabled ? config.promoBarText?.trim() : "";
+  const showPromoBar = config?.promoBarEnabled && promoBarItems.length > 0;
 
   return (
     <header className="sticky top-0 z-30 border-b border-wine-900/10 bg-sand-50/90 backdrop-blur">
-      {promoBarText ? (
-        <div className="bg-wine-700 px-4 py-2 text-center text-sm font-medium text-gold-100">
-          {promoBarText}
+      {showPromoBar ? (
+        <div className="overflow-x-auto bg-wine-700">
+          <div className="mx-auto flex max-w-6xl items-center justify-center gap-6 px-4 py-2.5 text-sm font-medium text-gold-100">
+            {promoBarItems.map((item, index) => {
+              const Icon = getPromoIcon(item.icon);
+              return (
+                <div key={item.id} className="flex shrink-0 items-center gap-4">
+                  {index > 0 ? (
+                    <span className="h-6 w-px bg-gold-100/20" aria-hidden="true" />
+                  ) : null}
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    {item.text}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       ) : null}
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">

@@ -312,11 +312,15 @@ model PersonalizationImage {
 // ---------------------------------------------------------------------------
 
 model SiteConfig {
-  id           Int     @id @default(1)
-  logoUrl      String?
-  heroTitle    String  @default("Transforme fotos em memórias para colecionar e presentear")
-  heroSubtitle String  @default("Polaroides, tiras de fotos, imãs e marcadores personalizados")
-  heroImageUrl String?
+  id            Int     @id @default(1)
+  logoUrl       String?
+  heroTitle     String  @default("Transforme fotos em")
+  heroHighlight String  @default("lembranças inesquecíveis")
+  heroSubtitle  String  @default("Polaroides, tiras de fotos, imãs e marcadores personalizados")
+  heroImageUrl  String? // não usado mais: ver heroImage1Url/2/3 (fotos estilo polaroid no hero)
+  heroImage1Url String?
+  heroImage2Url String?
+  heroImage3Url String?
   primaryColor String  @default("#5B0E18")
   accentColor  String  @default("#C7963B")
   sandColor    String  @default("#E8DCC2")
@@ -325,9 +329,10 @@ model SiteConfig {
   instagram    String?
   footerText   String?
 
-  // Barra de aviso exibida logo abaixo do header (frete, cupons, etc.)
+  // Barra de benefícios (ícone + texto) exibida logo abaixo do header; os
+  // itens em si ficam no model PromoBarItem.
   promoBarEnabled Boolean @default(false)
-  promoBarText    String?
+  promoBarText    String? // não usado mais: ver model PromoBarItem
 
   // Melhor Envio — token OAuth para cálculo de frete. Usado como padrão
   // sempre que nenhuma das regras dinâmicas abaixo se aplicar ao pedido.
@@ -347,4 +352,14 @@ model SiteConfig {
   fixedShippingByRadiusEnabled Boolean @default(false)
   fixedShippingRadiusKm        Float?
   fixedShippingPriceCents      Int?
+}
+
+// Itens da barra de benefícios (ícone + texto) exibida abaixo do header.
+// O ícone é a chave do mapa em src/lib/promo-icons.ts, não um nome livre.
+model PromoBarItem {
+  id        String   @id @default(cuid())
+  icon      String
+  text      String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
 }

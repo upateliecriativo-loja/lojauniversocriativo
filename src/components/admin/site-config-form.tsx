@@ -16,8 +16,10 @@ type SiteConfigData = {
   whatsapp: string | null;
   instagram: string | null;
   footerText: string | null;
-  promoBarEnabled: boolean;
-  promoBarText: string | null;
+  heroHighlight: string;
+  heroImage1Url: string | null;
+  heroImage2Url: string | null;
+  heroImage3Url: string | null;
   freeShippingByRadiusEnabled: boolean;
   freeShippingRadiusKm: number | null;
   freeShippingFirstPurchaseEnabled: boolean;
@@ -31,6 +33,15 @@ type SiteConfigData = {
 export function SiteConfigForm({ initialData }: { initialData: SiteConfigData }) {
   const [form, setForm] = useState(initialData);
   const [logo, setLogo] = useState<string[]>(initialData.logoUrl ? [initialData.logoUrl] : []);
+  const [heroImage1, setHeroImage1] = useState<string[]>(
+    initialData.heroImage1Url ? [initialData.heroImage1Url] : [],
+  );
+  const [heroImage2, setHeroImage2] = useState<string[]>(
+    initialData.heroImage2Url ? [initialData.heroImage2Url] : [],
+  );
+  const [heroImage3, setHeroImage3] = useState<string[]>(
+    initialData.heroImage3Url ? [initialData.heroImage3Url] : [],
+  );
   const [freeRadiusKm, setFreeRadiusKm] = useState(
     initialData.freeShippingRadiusKm != null ? String(initialData.freeShippingRadiusKm) : "",
   );
@@ -67,6 +78,9 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
       body: JSON.stringify({
         ...form,
         logoUrl: logo[0] ?? null,
+        heroImage1Url: heroImage1[0] ?? null,
+        heroImage2Url: heroImage2[0] ?? null,
+        heroImage3Url: heroImage3[0] ?? null,
         freeShippingRadiusKm: toKm(freeRadiusKm),
         freeShippingMinValueCents: minValueReais.trim() ? parseReaisToCents(minValueReais) : null,
         fixedShippingRadiusKm: toKm(fixedRadiusKm),
@@ -87,13 +101,33 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
 
       <section className="grid gap-5 rounded-2xl border border-wine-900/10 bg-white p-6 sm:grid-cols-2">
         <h2 className="sm:col-span-2 font-display text-lg text-wine-800">Banner principal (hero)</h2>
-        <div className="sm:col-span-2">
-          <label className="label">Título</label>
+        <div>
+          <label className="label">Título (linha branca)</label>
           <input className="input" value={form.heroTitle} onChange={(e) => set("heroTitle", e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Destaque (linha dourada)</label>
+          <input
+            className="input"
+            value={form.heroHighlight}
+            onChange={(e) => set("heroHighlight", e.target.value)}
+          />
         </div>
         <div className="sm:col-span-2">
           <label className="label">Subtítulo</label>
           <input className="input" value={form.heroSubtitle} onChange={(e) => set("heroSubtitle", e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Foto 1</label>
+          <ImageUploader maxImages={1} value={heroImage1} onChange={setHeroImage1} />
+        </div>
+        <div>
+          <label className="label">Foto 2</label>
+          <ImageUploader maxImages={1} value={heroImage2} onChange={setHeroImage2} />
+        </div>
+        <div>
+          <label className="label">Foto 3</label>
+          <ImageUploader maxImages={1} value={heroImage3} onChange={setHeroImage3} />
         </div>
       </section>
 
@@ -130,31 +164,6 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
         <div>
           <label className="label">Texto do rodapé</label>
           <input className="input" value={form.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} />
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
-        <div className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4"
-            checked={form.promoBarEnabled}
-            onChange={(e) => set("promoBarEnabled", e.target.checked)}
-          />
-          <div className="flex-1">
-            <h2 className="font-display text-lg text-wine-800">Barra de aviso</h2>
-            <p className="text-sm text-ink-900/60">
-              Texto exibido numa barra logo abaixo do menu, em todas as páginas da loja (ex: frete
-              grátis, cupom, promoção).
-            </p>
-            <input
-              className="input mt-3"
-              placeholder="Ex: Frete grátis para Brusque e região!"
-              value={form.promoBarText ?? ""}
-              onChange={(e) => set("promoBarText", e.target.value)}
-              disabled={!form.promoBarEnabled}
-            />
-          </div>
         </div>
       </section>
 

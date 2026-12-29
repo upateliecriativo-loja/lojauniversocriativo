@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { StorefrontHeader } from "@/components/storefront/header";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { ProductCard } from "@/components/storefront/product-card";
+import { HeroPolaroids } from "@/components/storefront/hero-polaroids";
 import { formatCents } from "@/lib/format";
 import { applyDiscountRule } from "@/lib/discount";
 
@@ -39,32 +41,48 @@ export default async function HomePage() {
       <StorefrontHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden bg-ink-900 text-sand-100">
-          <div className="mx-auto max-w-6xl px-6 py-24">
-            <p className="font-display text-sm uppercase tracking-[0.3em] text-gold-300">
-              feito à mão, com a sua história
-            </p>
-            <h1 className="mt-4 max-w-xl font-display text-4xl leading-tight sm:text-5xl">
-              {config?.heroTitle}
-            </h1>
-            <p className="mt-5 max-w-lg text-sand-200/80">
-              {config?.heroSubtitle}
-            </p>
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link
-                href="/loja"
-                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-gold-400 to-gold-600 px-6 py-3 text-center text-sm font-semibold text-ink-900 shadow-lg shadow-gold-900/20"
-              >
-                Ver todos os produtos
-              </Link>
-              <Link
-                href="/kits"
-                className="inline-flex items-center justify-center rounded-full border border-gold-400/50 px-6 py-3 text-center text-sm font-semibold text-gold-200 hover:bg-gold-400/10"
-              >
-                Kits com desconto
-              </Link>
+          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+            <div className="border-l-2 border-gold-400/60 pl-6">
+              <p className="font-display text-sm uppercase tracking-[0.3em] text-gold-300">
+                feito à mão, com a sua história
+              </p>
+              <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
+                <span className="block text-sand-50">{config?.heroTitle}</span>
+                <span className="font-script block text-5xl italic text-gold-400 sm:text-6xl">
+                  {config?.heroHighlight}
+                </span>
+              </h1>
+              <p className="mt-5 max-w-lg text-sand-200/80">
+                {config?.heroSubtitle}
+              </p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <Link
+                  href="/loja"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-400 px-6 py-3 text-center text-sm font-semibold text-gold-200 transition-colors hover:bg-gold-400/10"
+                >
+                  Ver todos os produtos
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/kits"
+                  className="inline-flex items-center justify-center rounded-full border border-gold-400/30 px-6 py-3 text-center text-sm font-semibold text-gold-200/90 transition-colors hover:bg-gold-400/10"
+                >
+                  Kits com desconto
+                </Link>
+              </div>
+            </div>
+
+            <div className="hidden lg:block">
+              <HeroPolaroids
+                image1={config?.heroImage1Url}
+                image2={config?.heroImage2Url}
+                image3={config?.heroImage3Url}
+              />
             </div>
           </div>
-          <div className="pointer-events-none absolute -right-20 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-gold-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full border border-gold-400/20" />
+          <div className="pointer-events-none absolute -left-4 -bottom-32 h-72 w-72 rounded-full border border-gold-400/10" />
+          <div className="pointer-events-none absolute -right-20 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-gold-500/10 blur-3xl" />
         </section>
 
         <section className="mx-auto max-w-6xl px-6 py-16">

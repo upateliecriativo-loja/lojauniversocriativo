@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { SiteConfigForm } from "@/components/admin/site-config-form";
+import { PromoBarManager } from "@/components/admin/promo-bar-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -8,11 +9,10 @@ export default async function AdminSettingsPage({
 }: {
   searchParams: Promise<{ melhorenvio?: string }>;
 }) {
-  const config = await prisma.siteConfig.upsert({
-    where: { id: 1 },
-    update: {},
-    create: { id: 1 },
-  });
+  const [config, promoBarItems] = await Promise.all([
+    prisma.siteConfig.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }),
+    prisma.promoBarItem.findMany({ orderBy: { order: "asc" } }),
+  ]);
   const { melhorenvio } = await searchParams;
   const connected = Boolean(config.melhorEnvioAccessToken);
 
@@ -61,6 +61,10 @@ export default async function AdminSettingsPage({
             {connected ? "Reconectar" : "Conectar"} Melhor Envio
           </a>
         </div>
+      </div>
+
+      <div className="mt-8 max-w-3xl">
+        <PromoBarManager enabled={config.promoBarEnabled} items={promoBarItems} />
       </div>
 
       <div className="mt-8 max-w-3xl">

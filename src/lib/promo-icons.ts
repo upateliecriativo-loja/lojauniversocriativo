@@ -1,0 +1,75 @@
+import {
+  Truck,
+  ShieldCheck,
+  CreditCard,
+  Gift,
+  Heart,
+  Package,
+  Star,
+  Clock,
+  MapPin,
+  Sparkles,
+  Lock,
+  ThumbsUp,
+  Award,
+  Smile,
+  Camera,
+  Check,
+  Leaf,
+  Percent,
+  Repeat,
+  Phone,
+  type LucideIcon,
+} from "lucide-react";
+
+export const PROMO_ICONS: Record<string, LucideIcon> = {
+  truck: Truck,
+  shieldCheck: ShieldCheck,
+  creditCard: CreditCard,
+  gift: Gift,
+  heart: Heart,
+  package: Package,
+  star: Star,
+  clock: Clock,
+  mapPin: MapPin,
+  sparkles: Sparkles,
+  lock: Lock,
+  thumbsUp: ThumbsUp,
+  award: Award,
+  smile: Smile,
+  camera: Camera,
+  check: Check,
+  leaf: Leaf,
+  percent: Percent,
+  repeat: Repeat,
+  phone: Phone,
+};
+
+export const PROMO_ICON_LABELS: Record<string, string> = {
+  truck: "Caminhão (entrega)",
+  shieldCheck: "Escudo (segurança)",
+  creditCard: "Cartão (pagamento)",
+  gift: "Presente",
+  heart: "Coração",
+  package: "Caixa/pacote",
+  star: "Estrela",
+  clock: "Relógio",
+  mapPin: "Localização",
+  sparkles: "Brilho",
+  lock: "Cadeado",
+  thumbsUp: "Joinha",
+  award: "Selo/prêmio",
+  smile: "Sorriso",
+  camera: "Câmera",
+  check: "Check",
+  leaf: "Folha",
+  percent: "Porcentagem",
+  repeat: "Troca/repetição",
+  phone: "Telefone",
+};
+
+export const PROMO_ICON_KEYS = Object.keys(PROMO_ICONS);
+
+export function getPromoIcon(key: string): LucideIcon {
+  return PROMO_ICONS[key] ?? Sparkles;
+}
