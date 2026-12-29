@@ -51,6 +51,7 @@ export async function StorefrontHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-4">
+          <span className="h-6 w-px bg-wine-900/15" aria-hidden="true" />
           <Link
             href="/conta"
             className="rounded-full p-2 text-ink-900/70 hover:bg-wine-900/5 hover:text-wine-700"
