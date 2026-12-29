@@ -219,6 +219,8 @@ model DiscountRule {
   labelStyle     DiscountLabelStyle @default(INLINE)
   labelBgColor   String             @default("#5b0e18")
   labelTextColor String             @default("#faeec9")
+  labelIconSize  Int                @default(56) // px — tamanho do ícone/forma da etiqueta
+  labelFontSize  Int                @default(11) // px — tamanho da fonte do texto da etiqueta
 
   products Product[]
   kits     Kit[]

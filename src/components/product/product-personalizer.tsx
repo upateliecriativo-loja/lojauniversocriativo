@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
+import { applyDiscountRule, type DiscountRule } from "@/lib/discount";
 import { useCart, type CartItem } from "@/components/cart/cart-context";
 import { ImageUploader } from "./image-uploader";
 
@@ -32,6 +33,7 @@ export function ProductPersonalizer({
   productSlug,
   productName,
   basePriceCents,
+  discountRule,
   mainImage,
   variants,
   finishes,
@@ -47,6 +49,7 @@ export function ProductPersonalizer({
   productSlug: string;
   productName: string;
   basePriceCents: number;
+  discountRule?: (DiscountRule & { name: string }) | null;
   mainImage: string;
   aspectRatio?: number;
   variants: Variant[];
@@ -89,7 +92,10 @@ export function ProductPersonalizer({
   const isKit = unitsCount > 1;
   const selectedFinish = finishes.find((f) => f.id === finishId);
   const basePriceForVariant = selectedVariant?.priceCents ?? basePriceCents;
-  const unitPriceCents = basePriceForVariant + (selectedFinish?.extraCostCents ?? 0) * unitsCount;
+  const discountedBasePriceForVariant = applyDiscountRule(basePriceForVariant, discountRule);
+  const hasDiscount = Boolean(discountRule) && discountedBasePriceForVariant < basePriceForVariant;
+  const unitPriceCents =
+    discountedBasePriceForVariant + (selectedFinish?.extraCostCents ?? 0) * unitsCount;
 
   const pool = useMemo(
     () =>
@@ -175,9 +181,16 @@ export function ProductPersonalizer({
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-display text-3xl text-wine-800">
-          {formatCents(unitPriceCents)}
-        </p>
+        {hasDiscount ? (
+          <div className="flex items-baseline gap-2">
+            <p className="text-lg text-ink-900/40 line-through">
+              {formatCents(basePriceForVariant + (selectedFinish?.extraCostCents ?? 0) * unitsCount)}
+            </p>
+            <p className="font-display text-3xl text-wine-800">{formatCents(unitPriceCents)}</p>
+          </div>
+        ) : (
+          <p className="font-display text-3xl text-wine-800">{formatCents(unitPriceCents)}</p>
+        )}
       </div>
 
       {variants.length > 1 ? (

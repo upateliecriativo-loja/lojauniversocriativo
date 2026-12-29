@@ -64,7 +64,10 @@ export async function POST(request: NextRequest) {
   const kitIds = [...new Set(items.map((i) => i.kitId).filter((id): id is string => Boolean(id)))];
 
   const [products, finishes, kits] = await Promise.all([
-    prisma.product.findMany({ where: { id: { in: productIds } }, include: { variants: true } }),
+    prisma.product.findMany({
+      where: { id: { in: productIds } },
+      include: { variants: true, discountRule: true },
+    }),
     prisma.finish.findMany({ where: { id: { in: finishIds } } }),
     kitIds.length
       ? prisma.kit.findMany({
@@ -215,6 +218,20 @@ export async function POST(request: NextRequest) {
       item.unitPriceCents = newBasePerUnit + item.finishExtraCents;
     });
   }
+
+  // Produtos avulsos (fora de kit): aplica a regra de desconto configurada no
+  // próprio produto sobre o valor base do item (acabamento continua sem desconto).
+  resolvedItems.forEach((item) => {
+    if (item.kitId || item.isKitBuilder) return;
+    const product = productMap.get(item.productId)!;
+    if (!product.discountRule) return;
+
+    const baseTotal = item.basePriceCents * item.quantity;
+    const discountedBaseTotal = applyDiscountRule(baseTotal, product.discountRule);
+    const newBasePerUnit = Math.round(discountedBaseTotal / item.quantity);
+    item.basePriceCents = newBasePerUnit;
+    item.unitPriceCents = newBasePerUnit + item.finishExtraCents;
+  });
 
   const subtotalCents = resolvedItems.reduce((sum, i) => sum + i.unitPriceCents * i.quantity, 0);
 

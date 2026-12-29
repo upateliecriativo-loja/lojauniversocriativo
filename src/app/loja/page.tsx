@@ -24,7 +24,7 @@ export default async function LojaPage({
         active: true,
         category: categoria ? { slug: categoria } : undefined,
       },
-      include: { images: { orderBy: { order: "asc" }, take: 1 } },
+      include: { images: { orderBy: { order: "asc" }, take: 1 }, discountRule: true },
       orderBy: { order: "asc" },
     }),
     email

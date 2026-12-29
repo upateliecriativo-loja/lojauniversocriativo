@@ -34,6 +34,8 @@ type DiscountRule = {
   labelStyle: DiscountLabelStyle;
   labelBgColor: string;
   labelTextColor: string;
+  labelIconSize: number;
+  labelFontSize: number;
 };
 
 export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
@@ -47,6 +49,8 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
   const [labelStyle, setLabelStyle] = useState<DiscountLabelStyle>("INLINE");
   const [labelBgColor, setLabelBgColor] = useState("#5b0e18");
   const [labelTextColor, setLabelTextColor] = useState("#faeec9");
+  const [labelIconSize, setLabelIconSize] = useState(56);
+  const [labelFontSize, setLabelFontSize] = useState(11);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +66,8 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
     setLabelStyle("INLINE");
     setLabelBgColor("#5b0e18");
     setLabelTextColor("#faeec9");
+    setLabelIconSize(56);
+    setLabelFontSize(11);
   }
 
   function startEdit(rule: DiscountRule) {
@@ -74,6 +80,8 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
     setLabelStyle(rule.labelStyle);
     setLabelBgColor(rule.labelBgColor);
     setLabelTextColor(rule.labelTextColor);
+    setLabelIconSize(rule.labelIconSize);
+    setLabelFontSize(rule.labelFontSize);
     setError(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -104,6 +112,8 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
           labelStyle,
           labelBgColor,
           labelTextColor,
+          labelIconSize,
+          labelFontSize,
         }),
       });
       if (!res.ok) {
@@ -196,6 +206,31 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
                 <ColorPickerInput label="Cor de fundo" value={labelBgColor} onChange={setLabelBgColor} />
                 <ColorPickerInput label="Cor do texto" value={labelTextColor} onChange={setLabelTextColor} />
 
+                <div>
+                  <label className="label">Tamanho do ícone ({labelIconSize}px)</label>
+                  <input
+                    className="w-full"
+                    type="range"
+                    min={32}
+                    max={96}
+                    step={2}
+                    value={labelIconSize}
+                    onChange={(e) => setLabelIconSize(Number(e.target.value))}
+                  />
+                </div>
+                <div>
+                  <label className="label">Tamanho da fonte ({labelFontSize}px)</label>
+                  <input
+                    className="w-full"
+                    type="range"
+                    min={8}
+                    max={20}
+                    step={1}
+                    value={labelFontSize}
+                    onChange={(e) => setLabelFontSize(Number(e.target.value))}
+                  />
+                </div>
+
                 <div className="sm:col-span-2">
                   <p className="label">Pré-visualização</p>
                   <div className="relative h-32 w-32 overflow-hidden rounded-xl bg-sand-200">
@@ -204,6 +239,8 @@ export function DiscountRuleForm({ rules }: { rules: DiscountRule[] }) {
                         labelStyle,
                         labelBgColor,
                         labelTextColor,
+                        labelIconSize,
+                        labelFontSize,
                         name: name || "Nome da regra",
                       }}
                     />

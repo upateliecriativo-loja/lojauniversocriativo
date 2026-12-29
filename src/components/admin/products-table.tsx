@@ -12,6 +12,7 @@ type Product = {
   categoryName: string | null;
   basePriceCents: number;
   active: boolean;
+  discountRuleName: string | null;
 };
 
 export function ProductsTable({ products: initialProducts }: { products: Product[] }) {
@@ -46,6 +47,7 @@ export function ProductsTable({ products: initialProducts }: { products: Product
             <th className="px-5 py-3 font-medium">Produto</th>
             <th className="px-5 py-3 font-medium">Categoria</th>
             <th className="px-5 py-3 font-medium">Preço base</th>
+            <th className="px-5 py-3 font-medium">Desconto</th>
             <th className="px-5 py-3 font-medium">Status</th>
             <th className="px-5 py-3"></th>
           </tr>
@@ -80,6 +82,7 @@ export function ProductsTable({ products: initialProducts }: { products: Product
               </td>
               <td className="px-5 py-3 text-ink-900/60">{p.categoryName ?? "—"}</td>
               <td className="px-5 py-3 text-ink-900/60">{formatCents(p.basePriceCents)}</td>
+              <td className="px-5 py-3 text-ink-900/60">{p.discountRuleName ?? "—"}</td>
               <td className="px-5 py-3">
                 <ProductRowActions productId={p.id} active={p.active} />
               </td>

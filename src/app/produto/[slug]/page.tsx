@@ -23,6 +23,7 @@ export default async function ProductPage({
       images: { orderBy: { order: "asc" } },
       variants: { where: { active: true } },
       finishes: { where: { active: true }, orderBy: { order: "asc" } },
+      discountRule: true,
     },
   });
 
@@ -44,6 +45,7 @@ export default async function ProductPage({
           <ProductGallery
             images={showcaseImages.map((i) => ({ url: i.url, alt: i.alt }))}
             productName={product.name}
+            discountRule={product.discountRule}
           />
 
           <div>
@@ -64,6 +66,7 @@ export default async function ProductPage({
                 productSlug={product.slug}
                 productName={product.name}
                 basePriceCents={product.basePriceCents}
+                discountRule={product.discountRule}
                 aspectRatio={product.widthCm / product.heightCm}
                 mainImage={mainImage?.url ?? ""}
                 variants={product.variants.map((v) => ({

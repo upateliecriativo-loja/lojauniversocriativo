@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/format";
+import { applyDiscountRule } from "@/lib/discount";
 import { getCurrentCustomerEmail } from "@/lib/customer-auth";
 import { RequestAccessForm } from "@/components/account/request-access-form";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { SectionTitle } from "@/components/storefront/section-title";
+import { DiscountCornerBadge } from "@/components/storefront/discount-label";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +30,7 @@ export default async function FavoritosPage() {
     orderBy: { createdAt: "desc" },
     include: {
       product: {
-        include: { images: { orderBy: { order: "asc" }, take: 1 } },
+        include: { images: { orderBy: { order: "asc" }, take: 1 }, discountRule: true },
       },
     },
   });
@@ -42,6 +44,9 @@ export default async function FavoritosPage() {
         {favorites.map((favorite) => {
           const product = favorite.product;
           const image = product.images[0];
+          const discountRule = product.discountRule;
+          const discountedPriceCents = applyDiscountRule(product.basePriceCents, discountRule);
+          const hasDiscount = discountRule && discountedPriceCents < product.basePriceCents;
           return (
             <Link
               key={favorite.id}
@@ -57,6 +62,7 @@ export default async function FavoritosPage() {
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : null}
+                <DiscountCornerBadge rule={discountRule} />
                 <FavoriteButton
                   productId={product.id}
                   initialFavorited
@@ -67,8 +73,25 @@ export default async function FavoritosPage() {
               <div className="p-4">
                 <p className="font-display text-base text-ink-900">{product.name}</p>
                 <p className="mt-1 text-sm text-wine-700">
-                  a partir de {formatCents(product.basePriceCents)}
+                  a partir de{" "}
+                  {hasDiscount ? (
+                    <>
+                      <span className="mr-1 text-ink-900/40 line-through">
+                        {formatCents(product.basePriceCents)}
+                      </span>
+                      <span className="font-semibold text-wine-700">
+                        {formatCents(discountedPriceCents)}
+                      </span>
+                    </>
+                  ) : (
+                    formatCents(product.basePriceCents)
+                  )}
                 </p>
+                {discountRule && discountRule.labelStyle === "INLINE" ? (
+                  <span className="mt-2 inline-block w-fit rounded-full bg-wine-700 px-3 py-1 text-xs font-semibold text-gold-100">
+                    {discountRule.name}
+                  </span>
+                ) : null}
               </div>
             </Link>
           );

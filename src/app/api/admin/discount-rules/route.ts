@@ -24,6 +24,8 @@ export async function POST(request: Request) {
       labelStyle: body.labelStyle ?? "INLINE",
       labelBgColor: body.labelBgColor || "#5b0e18",
       labelTextColor: body.labelTextColor || "#faeec9",
+      labelIconSize: Number(body.labelIconSize) || 56,
+      labelFontSize: Number(body.labelFontSize) || 11,
     },
   });
 

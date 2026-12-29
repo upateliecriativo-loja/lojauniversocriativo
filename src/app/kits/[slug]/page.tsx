@@ -87,6 +87,8 @@ export default async function KitDetailPage({
                   labelStyle: kit.discountRule.labelStyle,
                   labelBgColor: kit.discountRule.labelBgColor,
                   labelTextColor: kit.discountRule.labelTextColor,
+                  labelIconSize: kit.discountRule.labelIconSize,
+                  labelFontSize: kit.discountRule.labelFontSize,
                 }
               : null
           }

@@ -11,12 +11,13 @@ export default async function EditProductPage({
 }) {
   const { id } = await params;
 
-  const [product, categories] = await Promise.all([
+  const [product, categories, discountRules] = await Promise.all([
     prisma.product.findUnique({
       where: { id },
       include: { images: true, variants: true },
     }),
     prisma.category.findMany({ orderBy: { order: "asc" } }),
+    prisma.discountRule.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
   ]);
 
   if (!product) notFound();
@@ -27,12 +28,14 @@ export default async function EditProductPage({
       <div className="mt-8">
         <ProductForm
           categories={categories}
+          discountRules={discountRules}
           initialData={{
             id: product.id,
             name: product.name,
             slug: product.slug,
             description: product.description,
             categoryId: product.categoryId,
+            discountRuleId: product.discountRuleId,
             basePriceCents: product.basePriceCents,
             isPersonalizable: product.isPersonalizable,
             allowsReadyModel: product.allowsReadyModel,

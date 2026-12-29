@@ -50,6 +50,8 @@ export function FixedKitContent({
         labelStyle: DiscountLabelStyle;
         labelBgColor: string;
         labelTextColor: string;
+        labelIconSize: number;
+        labelFontSize: number;
       }
     | null;
 }) {

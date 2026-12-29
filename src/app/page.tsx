@@ -20,7 +20,7 @@ export default async function HomePage() {
     prisma.siteConfig.findUnique({ where: { id: 1 } }),
     prisma.product.findMany({
       where: { active: true, featured: true },
-      include: { images: { orderBy: { order: "asc" }, take: 1 } },
+      include: { images: { orderBy: { order: "asc" }, take: 1 }, discountRule: true },
       orderBy: { order: "asc" },
     }),
     prisma.kit.findMany({

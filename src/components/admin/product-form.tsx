@@ -24,6 +24,7 @@ export type ProductFormInitialData = {
   slug: string;
   description: string | null;
   categoryId: string | null;
+  discountRuleId: string | null;
   basePriceCents: number;
   isPersonalizable: boolean;
   allowsReadyModel: boolean;
@@ -41,9 +42,11 @@ export type ProductFormInitialData = {
 
 export function ProductForm({
   categories,
+  discountRules,
   initialData,
 }: {
   categories: { id: string; name: string }[];
+  discountRules: { id: string; name: string }[];
   initialData?: ProductFormInitialData;
 }) {
   const router = useRouter();
@@ -53,6 +56,7 @@ export function ProductForm({
   const [slug, setSlug] = useState(initialData?.slug ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
   const [categoryId, setCategoryId] = useState(initialData?.categoryId ?? "");
+  const [discountRuleId, setDiscountRuleId] = useState(initialData?.discountRuleId ?? "");
   const [priceReais, setPriceReais] = useState(
     initialData ? centsToReaisInput(initialData.basePriceCents) : "",
   );
@@ -118,6 +122,7 @@ export function ProductForm({
       slug: slug || slugify(name),
       description,
       categoryId: categoryId || null,
+      discountRuleId: discountRuleId || null,
       basePriceCents: parseReaisToCents(priceReais),
       isPersonalizable,
       allowsReadyModel,
@@ -199,6 +204,22 @@ export function ProductForm({
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="label">Regra de desconto</label>
+          <select
+            className="input input-sm"
+            value={discountRuleId}
+            onChange={(e) => setDiscountRuleId(e.target.value)}
+          >
+            <option value="">Sem desconto</option>
+            {discountRules.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
               </option>
             ))}
           </select>

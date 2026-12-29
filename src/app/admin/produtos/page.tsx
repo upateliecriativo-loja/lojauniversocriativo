@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
   const products = await prisma.product.findMany({
-    include: { category: true },
+    include: { category: true, discountRule: true },
     orderBy: { order: "asc" },
   });
 
@@ -30,6 +30,7 @@ export default async function AdminProductsPage() {
           categoryName: p.category?.name ?? null,
           basePriceCents: p.basePriceCents,
           active: p.active,
+          discountRuleName: p.discountRule?.name ?? null,
         }))}
       />
     </div>

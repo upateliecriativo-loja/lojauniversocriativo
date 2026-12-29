@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { DiscountCornerBadge, type DiscountLabelData } from "@/components/storefront/discount-label";
 
 type GalleryImage = {
   url: string;
@@ -12,9 +13,11 @@ type GalleryImage = {
 export function ProductGallery({
   images,
   productName,
+  discountRule,
 }: {
   images: GalleryImage[];
   productName: string;
+  discountRule?: DiscountLabelData | null;
 }) {
   const [index, setIndex] = useState(0);
 
@@ -37,6 +40,7 @@ export function ProductGallery({
           alt={current.alt ?? productName}
           className="h-full w-full object-cover"
         />
+        <DiscountCornerBadge rule={discountRule} />
 
         {images.length > 1 ? (
           <>

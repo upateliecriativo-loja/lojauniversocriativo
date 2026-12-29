@@ -19,6 +19,7 @@ export const productSchema = z.object({
   slug: z.string().min(2),
   description: z.string().optional(),
   categoryId: z.string().optional().nullable(),
+  discountRuleId: z.string().optional().nullable(),
   basePriceCents: z.coerce.number().int().min(0),
   isPersonalizable: z.boolean().default(true),
   allowsReadyModel: z.boolean().default(true),
