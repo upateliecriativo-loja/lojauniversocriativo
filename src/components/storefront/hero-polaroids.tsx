@@ -51,9 +51,9 @@ export function HeroPolaroids({
         className="left-1/2 top-10 w-40 -translate-x-1/2 rotate-2 sm:top-12 sm:w-52"
       />
 
-      <div className="absolute left-2 top-7 z-20 sm:left-6 sm:top-9">
-        <span className="absolute -left-3 top-3 h-5 w-0.5 -rotate-[32deg] rounded-full bg-gold-400/70 sm:-left-4 sm:top-4 sm:h-6" />
-        <span className="absolute -left-5 top-5 h-4 w-0.5 -rotate-[32deg] rounded-full bg-gold-400/45 sm:-left-6 sm:top-6 sm:h-5" />
+      <div className="absolute -left-1 -top-3 z-20 sm:left-3 sm:top-0">
+        <span className="absolute -left-7 top-2 h-5 w-0.5 -rotate-[38deg] rounded-full bg-gold-400/70 sm:-left-9 sm:top-3 sm:h-6" />
+        <span className="absolute -left-10 top-4 h-4 w-0.5 -rotate-[38deg] rounded-full bg-gold-400/45 sm:-left-12 sm:top-5 sm:h-5" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero-heart.png" alt="" className="h-9 w-9 -rotate-12 sm:h-11 sm:w-11" />
       </div>
