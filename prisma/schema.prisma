@@ -311,8 +311,15 @@ model SiteConfig {
   instagram    String?
   footerText   String?
 
-  // Melhor Envio — token OAuth para cálculo de frete
+  // Melhor Envio — token OAuth para cálculo de frete (não usado enquanto o
+  // frete dinâmico abaixo estiver ativo; mantido para uso futuro)
   melhorEnvioAccessToken  String?
   melhorEnvioRefreshToken String?
   melhorEnvioExpiresAt    DateTime?
+
+  // Frete dinâmico: grátis num raio (km) a partir do CEP de origem
+  // (SHIPPING_ORIGIN_CEP), e valor fixo para fora do raio (ou quando o raio
+  // não está configurado).
+  freeShippingRadiusKm Float?
+  defaultShippingCents Int    @default(1500)
 }

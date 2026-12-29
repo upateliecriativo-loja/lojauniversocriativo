@@ -28,6 +28,9 @@ export default async function AdminSettingsPage({
         <p className="mt-1 text-sm text-ink-900/60">
           Conecte sua conta do Melhor Envio para calcular o frete real na loja.
         </p>
+        <p className="mt-1 text-sm text-wine-700/80">
+          No momento o checkout usa as regras de frete dinâmico (abaixo), não esta conexão.
+        </p>
 
         {melhorenvio === "conectado" ? (
           <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">

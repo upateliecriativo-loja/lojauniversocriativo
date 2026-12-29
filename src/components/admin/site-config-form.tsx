@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/components/product/image-uploader";
+import { parseReaisToCents, centsToReaisInput } from "@/lib/currency";
 
 type SiteConfigData = {
   logoUrl: string | null;
@@ -15,11 +16,19 @@ type SiteConfigData = {
   whatsapp: string | null;
   instagram: string | null;
   footerText: string | null;
+  freeShippingRadiusKm: number | null;
+  defaultShippingCents: number;
 };
 
 export function SiteConfigForm({ initialData }: { initialData: SiteConfigData }) {
   const [form, setForm] = useState(initialData);
   const [logo, setLogo] = useState<string[]>(initialData.logoUrl ? [initialData.logoUrl] : []);
+  const [radiusKm, setRadiusKm] = useState(
+    initialData.freeShippingRadiusKm != null ? String(initialData.freeShippingRadiusKm) : "",
+  );
+  const [defaultShippingReais, setDefaultShippingReais] = useState(
+    centsToReaisInput(initialData.defaultShippingCents),
+  );
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,10 +39,16 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    const trimmedRadius = radiusKm.trim();
     await fetch("/api/admin/site-config", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, logoUrl: logo[0] ?? null }),
+      body: JSON.stringify({
+        ...form,
+        logoUrl: logo[0] ?? null,
+        freeShippingRadiusKm: trimmedRadius ? parseFloat(trimmedRadius.replace(",", ".")) : null,
+        defaultShippingCents: parseReaisToCents(defaultShippingReais),
+      }),
     });
     setSubmitting(false);
     setSaved(true);
@@ -92,6 +107,34 @@ export function SiteConfigForm({ initialData }: { initialData: SiteConfigData })
         <div>
           <label className="label">Texto do rodapé</label>
           <input className="input" value={form.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} />
+        </div>
+      </section>
+
+      <section className="grid gap-5 rounded-2xl border border-wine-900/10 bg-white p-6 sm:grid-cols-2">
+        <h2 className="sm:col-span-2 font-display text-lg text-wine-800">Frete dinâmico</h2>
+        <p className="sm:col-span-2 -mt-2 text-sm text-ink-900/60">
+          Frete grátis para clientes dentro do raio abaixo (medido a partir do CEP de origem da
+          loja); fora do raio, ou se o raio ficar em branco, vale o valor padrão.
+        </p>
+        <div>
+          <label className="label">Raio de frete grátis (km)</label>
+          <input
+            className="input"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Deixe em branco para desativar"
+            value={radiusKm}
+            onChange={(e) => setRadiusKm(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className="label">Valor do frete padrão (R$)</label>
+          <input
+            className="input"
+            value={defaultShippingReais}
+            onChange={(e) => setDefaultShippingReais(e.target.value)}
+          />
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { calculateShipping, type ShippingProduct } from "@/lib/melhor-envio";
+import { getDynamicShippingQuote } from "@/lib/shipping";
 import { mpPreference, centsToAmount } from "@/lib/mercadopago";
 import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
 import { resend, EMAIL_FROM } from "@/lib/resend";
@@ -75,7 +75,6 @@ export async function POST(request: NextRequest) {
   const finishMap = new Map(finishes.map((f) => [f.id, f]));
   const kitMap = new Map(kits.map((k) => [k.id, k]));
 
-  const shippingProducts: ShippingProduct[] = [];
   const resolvedItems: Array<{
     productId: string;
     variantId?: string;
@@ -111,16 +110,6 @@ export async function POST(request: NextRequest) {
     const basePriceCents = variant?.priceCents ?? product.basePriceCents;
     const finishExtraCents = (finish?.extraCostCents ?? 0) * (variant?.unitsCount ?? 1);
     const unitPriceCents = basePriceCents + finishExtraCents;
-
-    shippingProducts.push({
-      id: product.id,
-      width: product.widthCm,
-      height: product.heightCm,
-      length: product.depthCm,
-      weight: product.weightGrams / 1000,
-      insuranceValue: unitPriceCents / 100,
-      quantity,
-    });
 
     resolvedItems.push({
       productId: product.id,
@@ -217,13 +206,12 @@ export async function POST(request: NextRequest) {
   let shippingCents: number;
   let shippingServiceName: string;
   try {
-    const quotes = await calculateShipping({ toPostalCode: cep, products: shippingProducts });
-    const chosen = quotes.find((q) => q.id === body.shippingServiceId);
-    if (!chosen) {
+    const quote = await getDynamicShippingQuote(cep);
+    if (quote.id !== body.shippingServiceId) {
       return NextResponse.json({ error: "Opção de frete inválida. Calcule novamente." }, { status: 400 });
     }
-    shippingCents = chosen.priceCents;
-    shippingServiceName = `${chosen.companyName} - ${chosen.name}`;
+    shippingCents = quote.priceCents;
+    shippingServiceName = quote.name;
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Não foi possível confirmar o frete." }, { status: 502 });
