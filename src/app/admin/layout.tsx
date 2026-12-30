@@ -10,6 +10,9 @@ import {
   Sparkles,
   ClipboardList,
   Ticket,
+  Palette,
+  LayoutTemplate,
+  Truck,
 } from "lucide-react";
 import { Sidebar, type SidebarNavItem } from "@/components/layout/sidebar";
 import { LogoutButton } from "@/components/admin/logout-button";
@@ -23,12 +26,21 @@ const navItems: SidebarNavItem[] = [
   { href: "/admin/categorias", label: "Categorias", icon: <FolderTree className={iconClass} /> },
   { href: "/admin/kits", label: "Kits", icon: <Layers className={iconClass} /> },
   { href: "/admin/acabamentos", label: "Acabamentos", icon: <Sparkles className={iconClass} /> },
-  { href: "/admin/descontos", label: "Regras de desconto", icon: <Tag className={iconClass} /> },
   { href: "/admin/cupons", label: "Cupons", icon: <Ticket className={iconClass} /> },
   {
     href: "/admin/configuracoes",
-    label: "Configurações da página",
+    label: "Configurações",
     icon: <Settings className={iconClass} />,
+    children: [
+      { href: "/admin/configuracoes", label: "Geral", icon: <Palette className={iconClass} />, exact: true },
+      { href: "/admin/configuracoes/pagina", label: "Página", icon: <LayoutTemplate className={iconClass} /> },
+      { href: "/admin/configuracoes/frete", label: "Frete", icon: <Truck className={iconClass} /> },
+      {
+        href: "/admin/configuracoes/descontos",
+        label: "Regras de Desconto",
+        icon: <Tag className={iconClass} />,
+      },
+    ],
   },
 ];
 

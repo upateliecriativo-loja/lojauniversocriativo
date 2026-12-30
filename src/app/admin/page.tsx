@@ -127,7 +127,7 @@ export default async function AdminDashboard() {
   const catalogCards = [
     { label: "Produtos", value: productCount, href: "/admin/produtos", icon: Package },
     { label: "Kits", value: kitCount, href: "/admin/kits", icon: Layers },
-    { label: "Regras de desconto", value: discountCount, href: "/admin/descontos", icon: Tag },
+    { label: "Regras de desconto", value: discountCount, href: "/admin/configuracoes/descontos", icon: Tag },
     { label: "Categorias", value: categoryCount, href: "/admin/produtos", icon: FolderTree },
   ];
 

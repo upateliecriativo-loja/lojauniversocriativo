@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { SidebarNavLink } from "./sidebar-nav-link";
+import { SidebarNavGroup } from "./sidebar-nav-group";
 
 export type SidebarNavItem = {
   href: string;
@@ -8,6 +9,8 @@ export type SidebarNavItem = {
   icon: React.ReactNode;
   /** Só marca como ativo em correspondência exata (ex: a página inicial de uma seção). */
   exact?: boolean;
+  /** Quando presente, o item vira um grupo expansível com estes submenus. */
+  children?: SidebarNavItem[];
 };
 
 export function Sidebar({
@@ -41,9 +44,13 @@ export function Sidebar({
       </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {items.map((item) => (
-          <SidebarNavLink key={item.href} item={item} />
-        ))}
+        {items.map((item) =>
+          item.children ? (
+            <SidebarNavGroup key={item.href} item={item} />
+          ) : (
+            <SidebarNavLink key={item.href} item={item} />
+          ),
+        )}
       </nav>
 
       {footer ? (

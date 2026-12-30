@@ -87,7 +87,7 @@ export function PromoBarManager({
       <div className="flex items-start gap-3">
         <input type="checkbox" className="mt-1 h-4 w-4" checked={enabled} onChange={toggleEnabled} />
         <div>
-          <h2 className="font-display text-lg text-wine-800">Barra de benefícios</h2>
+          <h2 className="font-display text-lg text-wine-800">Barra de Informações</h2>
           <p className="text-sm text-ink-900/60">
             Faixa com ícone + texto exibida logo abaixo do menu, em todas as páginas da loja (ex:
             entrega, segurança, formas de pagamento).

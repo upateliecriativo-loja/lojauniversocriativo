@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const state = searchParams.get("state");
   const expectedState = cookieStore.get(STATE_COOKIE)?.value;
 
-  const redirectBase = new URL("/admin/configuracoes", request.url);
+  const redirectBase = new URL("/admin/configuracoes/frete", request.url);
 
   if (!code || !state || !expectedState || state !== expectedState) {
     redirectBase.searchParams.set("melhorenvio", "erro_state");
