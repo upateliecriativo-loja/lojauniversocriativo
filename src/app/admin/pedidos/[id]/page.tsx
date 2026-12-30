@@ -80,13 +80,16 @@ export default async function OrderDetailPage({
                 <div key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                   <div className="flex h-16 w-16 shrink-0 gap-1 overflow-hidden rounded-lg bg-sand-100">
                     {item.personalizationImages.slice(0, 1).map((img) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <a
                         key={img.id}
-                        src={img.url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
+                        href={img.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Abrir foto enviada pelo cliente em tamanho original"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img.url} alt="" className="h-full w-full object-cover" />
+                      </a>
                     ))}
                   </div>
                   <div className="flex-1">
@@ -100,13 +103,16 @@ export default async function OrderDetailPage({
                     {item.personalizationImages.length > 1 ? (
                       <div className="mt-2 flex gap-1.5">
                         {item.personalizationImages.map((img) => (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <a
                             key={img.id}
-                            src={img.url}
-                            alt=""
-                            className="h-10 w-10 rounded-md object-cover"
-                          />
+                            href={img.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Abrir foto enviada pelo cliente em tamanho original"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={img.url} alt="" className="h-10 w-10 rounded-md object-cover" />
+                          </a>
                         ))}
                       </div>
                     ) : null}
