@@ -10,7 +10,7 @@ function Polaroid({
   className: string;
 }) {
   return (
-    <div className={cn("absolute w-36 rounded-sm bg-sand-50 p-2 pb-5 shadow-2xl sm:w-44", className)}>
+    <div className={cn("absolute w-36 rounded-sm bg-sand-50 p-2 pb-8 shadow-2xl sm:w-44 sm:pb-9", className)}>
       <div className={cn("aspect-[4/5] w-full overflow-hidden", !url && gradient)}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
