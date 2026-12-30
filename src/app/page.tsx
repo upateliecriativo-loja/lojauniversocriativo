@@ -60,14 +60,14 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Link
                   href="/loja"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-400 px-6 py-3 text-center text-sm font-semibold text-gold-200 transition-colors hover:bg-gold-400/10"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-400 px-6 py-3 text-center text-sm font-semibold text-gold-200 transition-colors hover:bg-white hover:text-wine-700"
                 >
                   Ver todos os produtos
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/kits"
-                  className="inline-flex items-center justify-center rounded-full border border-gold-400/30 px-6 py-3 text-center text-sm font-semibold text-gold-200/90 transition-colors hover:bg-gold-400/10"
+                  className="inline-flex items-center justify-center rounded-full border border-gold-400/30 px-6 py-3 text-center text-sm font-semibold text-gold-200/90 transition-colors hover:bg-white hover:text-wine-700"
                 >
                   Kits com desconto
                 </Link>
