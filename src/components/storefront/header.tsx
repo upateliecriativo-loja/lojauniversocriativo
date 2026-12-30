@@ -88,7 +88,7 @@ export async function StorefrontHeader() {
 
           {/* Desktop: grade de colunas iguais, cabe tudo sem precisar rolar */}
           <div
-            className="mx-auto hidden max-w-6xl items-center gap-x-6 px-6 py-5 text-sm text-white sm:grid"
+            className="mx-auto hidden max-w-6xl items-center gap-x-6 px-6 py-4 text-sm text-white sm:grid"
             style={{ gridTemplateColumns: `repeat(${promoBarItems.length}, minmax(max-content, 1fr))` }}
           >
             {promoBarItems.map((item) => {
