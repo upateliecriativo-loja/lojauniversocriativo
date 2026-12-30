@@ -65,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         }
       />
       <main className="flex-1 bg-sand-50">
-        <div className="mx-auto max-w-6xl px-8 py-10">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 py-10">{children}</div>
       </main>
     </div>
   );
