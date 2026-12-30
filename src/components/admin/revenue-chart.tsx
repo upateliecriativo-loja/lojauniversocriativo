@@ -21,7 +21,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
           tick={{ fontSize: 11, fill: "#33080e99" }}
           axisLine={false}
           tickLine={false}
-          interval="preserveStartEnd"
+          interval={0}
         />
         <YAxis
           tick={{ fontSize: 11, fill: "#33080e99" }}

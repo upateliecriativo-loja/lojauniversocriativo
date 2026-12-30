@@ -24,7 +24,9 @@ function formatDayLabel(dateKey: string) {
 
 function formatMonthLabel(monthKey: string) {
   const d = new Date(`${monthKey}-01T00:00:00`);
-  return d.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "");
+  const month = d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+  const year = d.toLocaleDateString("pt-BR", { year: "2-digit" });
+  return `${month}/${year}`;
 }
 
 export function RevenueOverviewCard({ history }: { history: HistoryPoint[] }) {
@@ -47,7 +49,11 @@ export function RevenueOverviewCard({ history }: { history: HistoryPoint[] }) {
         monthly.set(monthKey, (monthly.get(monthKey) ?? 0) + p.cents);
       }
       const monthKeys = [...monthly.keys()].sort();
-      points = monthKeys.map((key) => ({ label: formatMonthLabel(key), cents: monthly.get(key)! }));
+      const everyNth = monthKeys.length > 8 ? 2 : 1;
+      points = monthKeys.map((key, i) => ({
+        label: i % everyNth === 0 || i === monthKeys.length - 1 ? formatMonthLabel(key) : "",
+        cents: monthly.get(key)!,
+      }));
     } else {
       const everyNth = days <= 7 ? 1 : days <= 30 ? 5 : 15;
       points = current.map((p, i) => ({
