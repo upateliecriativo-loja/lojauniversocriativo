@@ -1,5 +1,18 @@
 import Link from "next/link";
-import { ChevronRight, Package, Layers, Tag, FolderTree, Wallet, ShoppingBag, Receipt, Clock, Trophy } from "lucide-react";
+import {
+  ChevronRight,
+  Package,
+  Layers,
+  Tag,
+  FolderTree,
+  Wallet,
+  ShoppingBag,
+  Receipt,
+  Clock,
+  Trophy,
+  ClipboardList,
+  PieChart,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
@@ -141,10 +154,16 @@ export default async function AdminDashboard() {
   const ordersByStatus = ORDER_STATUSES.map((status) => ({ status, count: countByStatus.get(status) ?? 0 }));
 
   const catalogCards = [
-    { label: "Produtos", value: productCount, href: "/admin/produtos", icon: Package },
-    { label: "Kits", value: kitCount, href: "/admin/kits", icon: Layers },
-    { label: "Regras de desconto", value: discountCount, href: "/admin/configuracoes/descontos", icon: Tag },
-    { label: "Categorias", value: categoryCount, href: "/admin/produtos", icon: FolderTree },
+    { label: "Produtos", value: productCount, href: "/admin/produtos", icon: Package, accent: "wine" as const },
+    { label: "Kits", value: kitCount, href: "/admin/kits", icon: Layers, accent: "gold" as const },
+    {
+      label: "Regras de desconto",
+      value: discountCount,
+      href: "/admin/configuracoes/descontos",
+      icon: Tag,
+      accent: "sand" as const,
+    },
+    { label: "Categorias", value: categoryCount, href: "/admin/produtos", icon: FolderTree, accent: "amber" as const },
   ];
 
   return (
@@ -208,7 +227,10 @@ export default async function AdminDashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <section className="rounded-2xl border border-wine-900/10 bg-white p-6 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg text-wine-800">Pedidos recentes</h2>
+            <h2 className="flex items-center gap-2 font-display text-lg text-wine-800">
+              <ClipboardList className="h-5 w-5 text-gold-600" />
+              Pedidos recentes
+            </h2>
             <Link href="/admin/pedidos" className="text-sm text-wine-700 hover:underline">
               Ver todos →
             </Link>
@@ -255,7 +277,10 @@ export default async function AdminDashboard() {
         </section>
 
         <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
-          <h2 className="font-display text-lg text-wine-800">Pedidos por status</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg text-wine-800">
+            <PieChart className="h-5 w-5 text-gold-600" />
+            Pedidos por status
+          </h2>
           <div className="mt-5">
             <OrdersStatusDonut data={ordersByStatus} total={totalOrders} />
           </div>
@@ -264,15 +289,14 @@ export default async function AdminDashboard() {
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {catalogCards.map((card) => (
-          <Link
+          <KpiCard
             key={card.label}
+            label={card.label}
+            value={String(card.value)}
+            icon={card.icon}
+            accent={card.accent}
             href={card.href}
-            className="rounded-2xl border border-wine-900/10 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-          >
-            <card.icon className="h-6 w-6 text-wine-700" />
-            <p className="mt-4 text-3xl font-display text-ink-900">{card.value}</p>
-            <p className="text-sm text-ink-900/60">{card.label}</p>
-          </Link>
+          />
         ))}
       </div>
     </div>

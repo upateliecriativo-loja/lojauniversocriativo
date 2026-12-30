@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TrendingUp, TrendingDown, Minus, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -19,6 +20,7 @@ export function KpiCard({
   accent,
   trend,
   caption,
+  href,
 }: {
   label: string;
   value: string;
@@ -26,11 +28,16 @@ export function KpiCard({
   accent: Accent;
   trend?: KpiTrend | null;
   caption?: string;
+  href?: string;
 }) {
   const styles = ACCENT_STYLES[accent];
+  const cardClassName = cn(
+    "relative block overflow-hidden rounded-2xl border border-wine-900/10 bg-white p-6 shadow-sm",
+    href && "transition-shadow hover:shadow-md",
+  );
 
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-wine-900/10 bg-white p-6 shadow-sm">
+  const content = (
+    <>
       <div className={cn("pointer-events-none absolute -right-6 -top-8 h-28 w-28 rounded-full", styles.circle1)} />
       <div className={cn("pointer-events-none absolute -right-1 -top-12 h-20 w-20 rounded-full", styles.circle2)} />
 
@@ -59,6 +66,16 @@ export function KpiCard({
           <p className="mt-2 text-xs text-ink-900/40">{caption}</p>
         ) : null}
       </div>
-    </div>
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className={cardClassName}>
+        {content}
+      </Link>
+    );
+  }
+
+  return <div className={cardClassName}>{content}</div>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, LineChart } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatCents } from "@/lib/format";
 import { RevenueChart, type RevenuePoint } from "./revenue-chart";
@@ -62,7 +62,10 @@ export function RevenueOverviewCard({ history }: { history: HistoryPoint[] }) {
   return (
     <section className="rounded-2xl border border-wine-900/10 bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg text-wine-800">Receita no período</h2>
+        <h2 className="flex items-center gap-2 font-display text-lg text-wine-800">
+          <LineChart className="h-5 w-5 text-gold-600" />
+          Receita no período
+        </h2>
         <div className="flex gap-1 rounded-full bg-sand-100 p-1">
           {PERIODS.map((p) => (
             <button
