@@ -12,6 +12,7 @@ type BrandSettingsData = {
   whatsapp: string | null;
   instagram: string | null;
   footerText: string | null;
+  ordersNotificationEmail: string | null;
 };
 
 export function BrandSettingsForm({ initialData }: { initialData: BrandSettingsData }) {
@@ -77,6 +78,23 @@ export function BrandSettingsForm({ initialData }: { initialData: BrandSettingsD
         <div>
           <label className="label">Texto do rodapé</label>
           <input className="input" value={form.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} />
+        </div>
+      </section>
+
+      <section className="grid gap-5 rounded-2xl border border-wine-900/10 bg-white p-6 sm:grid-cols-2">
+        <h2 className="sm:col-span-2 font-display text-lg text-wine-800">Notificações</h2>
+        <div>
+          <label className="label">E-mail de pedidos</label>
+          <input
+            className="input"
+            type="email"
+            value={form.ordersNotificationEmail ?? ""}
+            onChange={(e) => set("ordersNotificationEmail", e.target.value)}
+            placeholder="seuemail@exemplo.com"
+          />
+          <p className="mt-1 text-xs text-ink-900/50">
+            Para onde vão os avisos de novo pedido recebido. Deixe em branco para não receber.
+          </p>
         </div>
       </section>
 

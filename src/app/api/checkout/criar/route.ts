@@ -5,7 +5,7 @@ import { mpPreference, centsToAmount } from "@/lib/mercadopago";
 import { applyDiscountRule, allocateProportionally } from "@/lib/discount";
 import { findValidCoupon } from "@/lib/coupon";
 import { resend, EMAIL_FROM } from "@/lib/resend";
-import { orderReceivedEmail } from "@/lib/emails/templates";
+import { orderReceivedEmail, newOrderAdminEmail } from "@/lib/emails/templates";
 
 type CheckoutItem = {
   productId: string;
@@ -364,6 +364,20 @@ export async function POST(request: NextRequest) {
     resend.emails
       .send({ from: EMAIL_FROM, to: customer.email, subject, html })
       .catch((err) => console.error("Falha ao enviar e-mail de pedido recebido:", err));
+
+    const config = await prisma.siteConfig.findUnique({ where: { id: 1 } });
+    if (config?.ordersNotificationEmail) {
+      const adminEmail = newOrderAdminEmail({
+        orderId: order.id,
+        customerName: customer.name,
+        customerEmail: customer.email,
+        totalCents,
+        adminLink: `${origin}/admin/pedidos/${order.id}`,
+      });
+      resend.emails
+        .send({ from: EMAIL_FROM, to: config.ordersNotificationEmail, ...adminEmail })
+        .catch((err) => console.error("Falha ao enviar e-mail de novo pedido ao admin:", err));
+    }
 
     return NextResponse.json({ orderId: order.id, initPoint: preference.init_point });
   } catch (err) {

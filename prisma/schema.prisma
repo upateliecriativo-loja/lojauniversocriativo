@@ -366,6 +366,10 @@ model SiteConfig {
   instagram    String?
   footerText   String?
 
+  // E-mail para onde vão as notificações internas de novo pedido (diferente
+  // do contactEmail acima, que é exibido publicamente no rodapé/contato)
+  ordersNotificationEmail String?
+
   // Barra de benefícios (ícone + texto) exibida logo abaixo do header; os
   // itens em si ficam no model PromoBarItem.
   promoBarEnabled Boolean @default(false)

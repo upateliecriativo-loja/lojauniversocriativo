@@ -66,6 +66,33 @@ export function orderReceivedEmail({
   };
 }
 
+export function newOrderAdminEmail({
+  orderId,
+  customerName,
+  customerEmail,
+  totalCents,
+  adminLink,
+}: {
+  orderId: string;
+  customerName: string;
+  customerEmail: string;
+  totalCents: number;
+  adminLink: string;
+}) {
+  return {
+    subject: `Novo pedido #${orderId.slice(-8).toUpperCase()} — ${formatCents(totalCents)}`,
+    html: wrapper(`
+      <p style="margin:0 0 8px;font-size:16px;">Novo pedido recebido!</p>
+      <p style="margin:0 0 4px;font-size:15px;line-height:1.5;">
+        <strong>${customerName}</strong> (${customerEmail}) fez o pedido
+        <strong>#${orderId.slice(-8).toUpperCase()}</strong>, no valor de
+        <strong>${formatCents(totalCents)}</strong>.
+      </p>
+      ${button(adminLink, "Ver pedido no admin")}
+    `),
+  };
+}
+
 export function paymentApprovedEmail({
   orderId,
   customerName,
